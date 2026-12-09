@@ -15,7 +15,27 @@ export type CalculatorId =
   | "thermal-expansion"
   | "trench-backfill-volume"
   | "pressure-conversion"
-  | "hoop-stress-screen";
+  | "hoop-stress-screen"
+  | "gas-rate-time"
+  | "gas-linepack"
+  | "gas-line-sizing"
+  | "pipeline-pressure-screens"
+  | "welding-rod-quantity"
+  | "odorant-conversion"
+  | "tape-coating"
+  | "gas-blending"
+  | "weld-coupon-strength"
+  | "methanol-drying"
+  | "h2s-conversion"
+  | "gas-energy-conversion"
+  | "nozzle-discharge"
+  | "piston-pump-capacity"
+  | "chemical-injection"
+  | "gel-slug-sizing"
+  | "gauging-plate-sizing"
+  | "pipe-buoyancy"
+  | "horizontal-tank-volume"
+  | "tank-gas-storage";
 
 export type CalculatorInputs = Record<string, number>;
 
@@ -674,6 +694,687 @@ export const calculators: CalculatorDefinition[] = [
       };
     },
   },
+  {
+    id: "gas-rate-time",
+    title: "Gas flow volume & time",
+    category: "Gas",
+    description: "Convert a gas delivery rate and elapsed time to volume, or estimate time for a target volume.",
+    access: "pro",
+    fields: [
+      field("flowRate", "Gas flow rate", "MCFD", 85, 1),
+      field("hours", "Elapsed hours", "h", 24, 0.25),
+      field("minutes", "Additional minutes", "min", 0, 1),
+      field("targetVolume", "Target gas volume", "MCF", 3540, 1),
+    ],
+    calculate: ({ flowRate, hours, minutes, targetVolume }) => {
+      const elapsedHours = hours + minutes / 60;
+      const volume = (flowRate / 24) * elapsedHours;
+      const targetTime = targetVolume / (flowRate / 24);
+      return {
+        outputs: [
+          { label: "Volume flowed", value: volume, unit: "MCF" },
+          { label: "Time for target volume", value: targetTime, unit: "h" },
+          { label: "Time for target volume", value: targetTime / 24, unit: "days" },
+        ],
+        equation: "Volume (MCF) = (flow rate (MCFD) ÷ 24) × elapsed hours; time (h) = target MCF ÷ (MCFD ÷ 24)",
+        steps: [
+          `Elapsed time = ${fmt(hours, 2)} + ${fmt(minutes, 1)} ÷ 60 = ${fmt(elapsedHours, 3)} h`,
+          `Volume flowed = (${fmt(flowRate, 2)} ÷ 24) × ${fmt(elapsedHours, 3)} = ${fmt(volume, 3)} MCF`,
+          `Target time = ${fmt(targetVolume, 2)} ÷ (${fmt(flowRate, 2)} ÷ 24) = ${fmt(targetTime, 3)} h`,
+        ],
+        note: "Assumes a constant flow rate. The workbook expresses the daily rate in MCFD and does not model changing pressure or flow.",
+      };
+    },
+  },
+  {
+    id: "gas-linepack",
+    title: "Gas linepack inventory",
+    category: "Gas",
+    description: "Estimate standard gas inventory at two pressures using the workbook's linear compressibility approximation.",
+    access: "pro",
+    fields: [
+      field("od", "Pipe outside diameter", "in", 36, 0.001),
+      field("wall", "Pipe wall thickness", "in", 0.5, 0.001),
+      field("length", "Pipeline length", "ft", 760320, 1),
+      field("startingPressure", "Starting pressure", "psig", 200, 1),
+      field("endingPressure", "Ending pressure", "psig", 1050, 1),
+    ],
+    calculate: ({ od, wall, length, startingPressure, endingPressure }) => {
+      const insideDiameter = od - 2 * wall;
+      const radiusFeet = insideDiameter / 24;
+      const pipeVolume = 3.1416 * radiusFeet ** 2 * length;
+      const inventoryAtPressure = (pressure: number) => {
+        const zFactor = 0.00016194 * pressure + 0.99705;
+        return (pipeVolume * ((pressure + 14.65) / 14.65) * zFactor) / 1000;
+      };
+      const startingInventory = inventoryAtPressure(startingPressure);
+      const endingInventory = inventoryAtPressure(endingPressure);
+      const change = endingInventory - startingInventory;
+      return {
+        outputs: [
+          { label: "Starting inventory", value: startingInventory, unit: "MCF" },
+          { label: "Ending inventory", value: endingInventory, unit: "MCF" },
+          { label: "Inventory change (end − start)", value: change, unit: "MCF" },
+        ],
+        equation: "ID = OD − 2 × WT; Vline = π × (ID ÷ 24)² × length; MCF = Vline × ((Pg + 14.65) ÷ 14.65) × Z ÷ 1,000; Z = 0.00016194 × Pg + 0.99705",
+        steps: [
+          `Inside diameter = ${fmt(od, 3)} − 2 × ${fmt(wall, 3)} = ${fmt(insideDiameter, 3)} in`,
+          `Geometric line volume = π × (${fmt(insideDiameter, 3)} ÷ 24)² × ${fmt(length, 1)} = ${fmt(pipeVolume, 2)} ft³`,
+          `Starting linepack = ${fmt(startingInventory, 2)} MCF; ending linepack = ${fmt(endingInventory, 2)} MCF`,
+          `Inventory change = ${fmt(endingInventory, 2)} − ${fmt(startingInventory, 2)} = ${fmt(change, 2)} MCF`,
+        ],
+        note: "Uses the source workbook's pressure-dependent linear Z approximation and 14.65 psia reference pressure; temperature and gas composition are not modeled. Inventory estimate only, not a custody-transfer or operating value.",
+      };
+    },
+  },
+  {
+    id: "gas-line-sizing",
+    title: "Gas line flow capacity",
+    category: "Gas",
+    description: "Estimate gas throughput from pipe ID, pressure endpoints, and route length using the workbook's simplified line-sizing relation.",
+    access: "pro",
+    fields: [
+      field("od", "Pipe outside diameter", "in", 4, 0.001),
+      field("wall", "Wall thickness", "in", 0.237, 0.001),
+      field("startingPressure", "Starting pressure", "psig", 100, 1),
+      field("endingPressure", "Ending pressure", "psig", 60, 1),
+      field("barometricPressure", "Atmospheric pressure", "psia", 14.1, 0.1),
+      field("length", "Pipeline length", "mi", 4, 0.1),
+    ],
+    calculate: ({ od, wall, startingPressure, endingPressure, barometricPressure, length }) => {
+      const insideDiameter = od - 2 * wall;
+      const startAbsolute = startingPressure + barometricPressure;
+      const endAbsolute = endingPressure + barometricPressure;
+      const capacity = (500 * insideDiameter ** 3 * Math.sqrt(startAbsolute ** 2 - endAbsolute ** 2)) /
+        (Math.sqrt(length) * 1000);
+      return {
+        outputs: [
+          { label: "Pipe inside diameter", value: insideDiameter, unit: "in" },
+          { label: "Estimated gas capacity", value: capacity, unit: "MCFD" },
+          { label: "Estimated gas capacity", value: capacity / 24, unit: "MCF/h" },
+        ],
+        equation: "Q (MCFD) = 500 × ID³ × √(P₁abs² − P₂abs²) ÷ √(length in mi) ÷ 1,000; Pabs = Pg + Patm",
+        steps: [
+          `Inside diameter = ${fmt(od, 3)} − 2 × ${fmt(wall, 3)} = ${fmt(insideDiameter, 3)} in`,
+          `Absolute pressures = ${fmt(startAbsolute, 2)} psia and ${fmt(endAbsolute, 2)} psia`,
+          `Capacity = 500 × ${fmt(insideDiameter, 3)}³ × √(${fmt(startAbsolute, 2)}² − ${fmt(endAbsolute, 2)}²) ÷ √${fmt(length, 2)} ÷ 1,000 = ${fmt(capacity, 2)} MCFD`,
+        ],
+        note: "This reproduces the workbook's simplified sizing equation, labeled ±10%, and omits gas composition, temperature, fittings, elevation, and a complete equation-of-state model. Screening estimate only; not a design or operating approval.",
+      };
+    },
+  },
+  {
+    id: "pipeline-pressure-screens",
+    title: "Pipeline pressure screens",
+    category: "Design",
+    description: "Compare the workbook's class-factor pressure estimate with its wall-thickness hot-tap screening factor.",
+    access: "pro",
+    fields: [
+      field("smys", "Specified minimum yield strength", "psi", 52000, 100),
+      field("wall", "Pipe wall thickness", "in", 0.5, 0.001),
+      field("od", "Pipe outside diameter", "in", 24, 0.001),
+      field("designFactor", "User-selected design factor (e.g. 0.72 / 0.60 / 0.50)", "factor", 0.6, 0.01),
+    ],
+    calculate: ({ smys, wall, od, designFactor }) => {
+      const hotTapFactor = wall < 0.15 ? 0.2
+        : wall < 0.188 ? 0.3
+          : wall < 0.21 ? 0.4
+            : wall < 0.281 ? 0.45
+              : wall < 0.322 ? 0.5
+                : wall < 0.406 ? 0.55
+                  : 0.6;
+      const designPressure = (2 * smys * wall * designFactor) / od;
+      const hotTapPressure = (2 * smys * wall * hotTapFactor) / od;
+      return {
+        outputs: [
+          { label: "Class-factor pressure screen", value: designPressure, unit: "psi" },
+          { label: "Hot-tap pressure screen", value: hotTapPressure, unit: "psi" },
+          { label: "Hot-tap wall-thickness factor", value: hotTapFactor, unit: "factor" },
+        ],
+        equation: "Class-factor screen: P = 2 × SMYS × WT × design factor ÷ OD; hot-tap screen: P = 2 × SMYS × WT × F(WT) ÷ OD",
+        steps: [
+          `Class-factor estimate = 2 × ${fmt(smys, 0)} × ${fmt(wall, 3)} × ${fmt(designFactor, 3)} ÷ ${fmt(od, 3)} = ${fmt(designPressure, 1)} psi`,
+          `Hot-tap wall factor = ${fmt(hotTapFactor, 2)} for ${fmt(wall, 3)} in wall`,
+          `Hot-tap estimate = 2 × ${fmt(smys, 0)} × ${fmt(wall, 3)} × ${fmt(hotTapFactor, 2)} ÷ ${fmt(od, 3)} = ${fmt(hotTapPressure, 1)} psi`,
+        ],
+        note: "Legacy workbook screening equations only. The first factor must be selected for the applicable class and governing code; the hot-tap factor bands are not a procedure qualification. Neither output is MAOP, a permissible hot-tap pressure, code compliance, or engineering approval. Have a qualified pipeline engineer verify the applicable requirements and procedure.",
+      };
+    },
+  },
+  {
+    id: "welding-rod-quantity",
+    title: "Welding rod estimate",
+    category: "Field",
+    description: "Estimate welding rod quantity using the supplied workbook's empirical per-weld rule.",
+    access: "pro",
+    fields: [
+      field("pipeSize", "Nominal pipe size", "in", 12, 0.1),
+      field("weldCount", "Number of welds", "welds", 100, 1),
+    ],
+    calculate: ({ pipeSize, weldCount }) => {
+      const poundsPerWeld = (pipeSize / 2) * 0.25;
+      const totalPounds = poundsPerWeld * weldCount;
+      return {
+        outputs: [
+          { label: "Estimated rod per weld", value: poundsPerWeld, unit: "lb/weld" },
+          { label: "Estimated total rod", value: totalPounds, unit: "lb" },
+        ],
+        equation: "Rod per weld (lb) = (nominal pipe size (in) ÷ 2) × 0.25; total rod = rod per weld × weld count",
+        steps: [
+          `Rod per weld = (${fmt(pipeSize, 2)} ÷ 2) × 0.25 = ${fmt(poundsPerWeld, 3)} lb/weld`,
+          `Total rod = ${fmt(poundsPerWeld, 3)} × ${fmt(weldCount, 0)} = ${fmt(totalPounds, 2)} lb`,
+        ],
+        note: "Empirical material estimate from the workbook only. Actual consumable requirements depend on joint preparation, wall thickness, weld process, pass sequence, procedure, and waste.",
+      };
+    },
+  },
+  {
+    id: "odorant-conversion",
+    title: "Odorant conversions",
+    category: "Gas",
+    description: "Convert between the odorant concentration units and liquid mass/volume used in the workbook.",
+    access: "pro",
+    fields: [
+      field("ppm", "Odorant concentration", "ppm", 10, 0.1),
+      field("poundsPerMmcf", "Odorant rate", "lb/MMCFD", 1, 0.1),
+      field("percent", "Odorant concentration", "%", 0.25, 0.01),
+      field("gallons", "Odorant volume", "gal", 1, 0.1),
+      field("pounds", "Odorant mass", "lb", 5, 0.1),
+    ],
+    calculate: ({ ppm, poundsPerMmcf, percent, gallons, pounds }) => {
+      const ppmAsRate = ppm / 4.1;
+      const rateAsPpm = poundsPerMmcf * 4.1;
+      const percentAsPpm = percent * 10000;
+      const ppmAsPercent = ppm * 0.0001;
+      const poundsFromGallons = gallons * 6.73;
+      const gallonsFromPounds = pounds / 6.73;
+      return {
+        outputs: [
+          { label: "Equivalent rate", value: ppmAsRate, unit: "lb/MMCFD" },
+          { label: "Equivalent concentration", value: rateAsPpm, unit: "ppm" },
+          { label: "Equivalent concentration", value: percentAsPpm, unit: "ppm" },
+          { label: "Equivalent concentration", value: ppmAsPercent, unit: "%" },
+          { label: "Equivalent mass", value: poundsFromGallons, unit: "lb" },
+          { label: "Equivalent liquid volume", value: gallonsFromPounds, unit: "gal" },
+        ],
+        equation: "lb/MMCFD = ppm ÷ 4.1; ppm = (lb/MMCFD) × 4.1; ppm = % × 10,000; % = ppm × 0.0001; lb = gal × 6.73; gal = lb ÷ 6.73",
+        steps: [
+          `${fmt(ppm, 3)} ppm ÷ 4.1 = ${fmt(ppmAsRate, 4)} lb/MMCFD`,
+          `${fmt(poundsPerMmcf, 3)} lb/MMCFD × 4.1 = ${fmt(rateAsPpm, 3)} ppm`,
+          `${fmt(percent, 4)}% × 10,000 = ${fmt(percentAsPpm, 3)} ppm; ${fmt(ppm, 3)} ppm × 0.0001 = ${fmt(ppmAsPercent, 5)}%`,
+          `${fmt(gallons, 3)} gal × 6.73 = ${fmt(poundsFromGallons, 3)} lb; ${fmt(pounds, 3)} lb ÷ 6.73 = ${fmt(gallonsFromPounds, 3)} gal`,
+        ],
+        note: "Uses the worksheet's fixed conversion factor 4.1 and odorant density 6.73 lb/gal. Verify the odorant product, gas-volume basis, and units before dosing.",
+      };
+    },
+  },
+  {
+    id: "tape-coating",
+    title: "Pipe tape coating",
+    category: "Materials",
+    description: "Estimate tape surface coverage and rolls, including the entered overlap allowance.",
+    access: "pro",
+    fields: [
+      field("od", "Pipe outside diameter", "in", 4.5, 0.001),
+      field("length", "Pipe length", "ft", 40, 1),
+      field("rollLength", "Tape length per roll", "ft", 100, 1),
+      field("rollWidth", "Tape width", "in", 4, 0.1),
+      field("overlapPercent", "Tape overlap", "%", 25, 1),
+    ],
+    calculate: ({ od, length, rollLength, rollWidth, overlapPercent }) => {
+      const pipeArea = (3.1416 * od * length) / 12;
+      const grossRollCoverage = (rollLength * rollWidth) / 12;
+      const effectiveCoverage = grossRollCoverage * (1 - overlapPercent / 100);
+      const rolls = pipeArea / effectiveCoverage;
+      return {
+        outputs: [
+          { label: "Pipe surface area", value: pipeArea, unit: "ft²" },
+          { label: "Effective coverage per roll", value: effectiveCoverage, unit: "ft²/roll" },
+          { label: "Calculated rolls", value: rolls, unit: "rolls" },
+          { label: "Whole rolls to purchase", value: Math.ceil(rolls), unit: "rolls" },
+        ],
+        equation: "Pipe area = π × OD(in) × length(ft) ÷ 12; effective roll area = roll length × width ÷ 12 × (1 − overlap%); rolls = pipe area ÷ effective roll area",
+        steps: [
+          `Pipe surface area = π × ${fmt(od, 3)} × ${fmt(length, 2)} ÷ 12 = ${fmt(pipeArea, 3)} ft²`,
+          `Effective roll coverage = ${fmt(rollLength, 1)} × ${fmt(rollWidth, 2)} ÷ 12 × (1 − ${fmt(overlapPercent, 1)}%) = ${fmt(effectiveCoverage, 3)} ft²`,
+          `Rolls required = ${fmt(pipeArea, 3)} ÷ ${fmt(effectiveCoverage, 3)} = ${fmt(rolls, 3)}; purchase ${Math.ceil(rolls)} whole rolls`,
+        ],
+        note: "Straight-pipe area estimate only. Excludes fittings, joints, end coverage, surface profile, application loss, and manufacturer-specific coverage guidance.",
+      };
+    },
+  },
+  {
+    id: "gas-blending",
+    title: "Gas blending",
+    category: "Gas",
+    description: "Calculate the blending-gas volume needed to reach a target heating value by BTU balance.",
+    access: "pro",
+    fields: [
+      field("startingVolume", "Starting gas volume", "scf", 20000000, 1000),
+      field("startingBtu", "Starting gas heating value", "BTU/scf", 1060, 1),
+      field("targetBtu", "Target blended heating value", "BTU/scf", 1015, 1),
+      field("blendBtu", "Blending gas heating value", "BTU/scf", 950, 1),
+    ],
+    calculate: ({ startingVolume, startingBtu, targetBtu, blendBtu }) => {
+      const blendVolume = startingVolume * (startingBtu - targetBtu) / (targetBtu - blendBtu);
+      const totalVolume = startingVolume + blendVolume;
+      const balance = startingVolume * startingBtu + blendVolume * blendBtu;
+      return {
+        outputs: [
+          { label: "Required blending gas", value: blendVolume, unit: "scf" },
+          { label: "Total blended volume", value: totalVolume, unit: "scf" },
+          { label: "BTU balance (both streams)", value: balance, unit: "BTU" },
+          { label: "Target BTU balance", value: totalVolume * targetBtu, unit: "BTU" },
+        ],
+        equation: "Vblend = Vstarting × (BTUstarting − BTUtarget) ÷ (BTUtarget − BTUblend); Vtotal = Vstarting + Vblend",
+        steps: [
+          `Blending volume = ${fmt(startingVolume, 0)} × (${fmt(startingBtu, 2)} − ${fmt(targetBtu, 2)}) ÷ (${fmt(targetBtu, 2)} − ${fmt(blendBtu, 2)}) = ${fmt(blendVolume, 2)} scf`,
+          `Total volume = ${fmt(startingVolume, 0)} + ${fmt(blendVolume, 2)} = ${fmt(totalVolume, 2)} scf`,
+          `BTU balance = ${fmt(balance, 0)} BTU; target balance = ${fmt(totalVolume * targetBtu, 0)} BTU`,
+        ],
+        note: "Ideal two-stream BTU balance only. Assumes additive volumes and consistent standard conditions; does not model gas composition, compressibility, contaminants, or operating controls.",
+      };
+    },
+  },
+  {
+    id: "weld-coupon-strength",
+    title: "Weld coupon tensile strength",
+    category: "Field",
+    description: "Estimate tensile strength from two coupon dimension readings and test-gage pressure.",
+    access: "pro",
+    fields: [
+      field("width1", "Coupon width reading 1", "in", 1.129, 0.001),
+      field("width2", "Coupon width reading 2", "in", 1.1245, 0.001),
+      field("thickness1", "Coupon thickness reading 1", "in", 0.281, 0.001),
+      field("thickness2", "Coupon thickness reading 2", "in", 0.275, 0.001),
+      field("gagePressure", "Test-gage pressure", "psi", 12000, 1),
+      field("multiplier", "Workbook multiplier", "factor", 2, 0.1),
+    ],
+    calculate: ({ width1, width2, thickness1, thickness2, gagePressure, multiplier }) => {
+      const averageWidth = (width1 + width2) / 2;
+      const averageThickness = (thickness1 + thickness2) / 2;
+      const area = averageWidth * averageThickness;
+      const strength = (gagePressure * multiplier) / area;
+      return {
+        outputs: [
+          { label: "Average coupon width", value: averageWidth, unit: "in" },
+          { label: "Average coupon thickness", value: averageThickness, unit: "in" },
+          { label: "Coupon cross-sectional area", value: area, unit: "in²" },
+          { label: "Estimated tensile strength", value: strength, unit: "psi" },
+        ],
+        equation: "Average dimension = (reading 1 + reading 2) ÷ 2; area = average width × average thickness; tensile estimate = gage pressure × multiplier ÷ area",
+        steps: [
+          `Average width = (${fmt(width1, 4)} + ${fmt(width2, 4)}) ÷ 2 = ${fmt(averageWidth, 5)} in`,
+          `Average thickness = (${fmt(thickness1, 4)} + ${fmt(thickness2, 4)}) ÷ 2 = ${fmt(averageThickness, 5)} in`,
+          `Area = ${fmt(averageWidth, 5)} × ${fmt(averageThickness, 5)} = ${fmt(area, 6)} in²`,
+          `Strength = ${fmt(gagePressure, 1)} × ${fmt(multiplier, 2)} ÷ ${fmt(area, 6)} = ${fmt(strength, 1)} psi`,
+        ],
+        note: "Reproduces the worksheet's calculation only. Confirm machine calibration, test setup, specimen preparation, and the required test standard; this estimate is not a certified material property.",
+      };
+    },
+  },
+  {
+    id: "methanol-drying",
+    title: "Pipeline methanol estimate",
+    category: "Operations",
+    description: "Estimate methanol volume for pipeline drying using the workbook's diameter-mile rule.",
+    access: "pro",
+    fields: [
+      field("diameter", "Pipe diameter", "in", 42, 0.1),
+      field("length", "Pipeline length", "mi", 100, 0.1),
+    ],
+    calculate: ({ diameter, length }) => {
+      const barrels = 0.1 * diameter * length;
+      const gallons = barrels * 42;
+      return {
+        outputs: [
+          { label: "Estimated methanol", value: barrels, unit: "bbl" },
+          { label: "Estimated methanol", value: gallons, unit: "gal" },
+        ],
+        equation: "Methanol (bbl) = 0.1 × pipe diameter(in) × pipeline length(mi); gallons = barrels × 42",
+        steps: [
+          `Methanol = 0.1 × ${fmt(diameter, 2)} × ${fmt(length, 2)} = ${fmt(barrels, 2)} bbl`,
+          `Gallons = ${fmt(barrels, 2)} × 42 = ${fmt(gallons, 2)} gal`,
+        ],
+        note: "Empirical workbook estimate only. It does not account for moisture load, pipe volume, temperature, chemical compatibility, recovery, disposal, or the project drying procedure.",
+      };
+    },
+  },
+  {
+    id: "h2s-conversion",
+    title: "H₂S concentration conversion",
+    category: "Gas",
+    description: "Convert hydrogen sulfide concentration between parts per million and grains using the workbook factor.",
+    access: "pro",
+    fields: [
+      field("ppm", "Hydrogen sulfide concentration", "ppm", 38000, 1),
+      field("grains", "Hydrogen sulfide concentration", "grains", 2.45, 0.01),
+    ],
+    calculate: ({ ppm, grains }) => {
+      const grainsFromPpm = ppm / 15.9;
+      const ppmFromGrains = grains * 15.9;
+      return {
+        outputs: [
+          { label: "Equivalent grains", value: grainsFromPpm, unit: "grains" },
+          { label: "Equivalent concentration", value: ppmFromGrains, unit: "ppm" },
+        ],
+        equation: "Grains = ppm ÷ 15.9; ppm = grains × 15.9",
+        steps: [
+          `${fmt(ppm, 2)} ppm ÷ 15.9 = ${fmt(grainsFromPpm, 4)} grains`,
+          `${fmt(grains, 4)} grains × 15.9 = ${fmt(ppmFromGrains, 4)} ppm`,
+        ],
+        note: "Use only with the same basis and conventions as the source worksheet; verify whether the reported concentration is by volume, mass, or another standard basis.",
+      };
+    },
+  },
+  {
+    id: "gas-energy-conversion",
+    title: "Gas volume & energy conversion",
+    category: "Gas",
+    description: "Convert between MCF and MMBtu using the entered gas heating value.",
+    access: "pro",
+    fields: [
+      field("mcf", "Gas volume", "MCF", 1, 0.1),
+      field("heatingValue", "Heating value", "BTU/scf", 900, 1),
+      field("mmbtu", "Gas energy", "MMBtu", 1, 0.1),
+    ],
+    calculate: ({ mcf, heatingValue, mmbtu }) => {
+      const energy = (mcf * heatingValue) / 1000;
+      const volume = (mmbtu * 1000) / heatingValue;
+      return {
+        outputs: [
+          { label: "Energy from entered volume", value: energy, unit: "MMBtu" },
+          { label: "Volume for entered energy", value: volume, unit: "MCF" },
+        ],
+        equation: "MMBtu = MCF × heating value(BTU/scf) ÷ 1,000; MCF = MMBtu × 1,000 ÷ heating value(BTU/scf)",
+        steps: [
+          `${fmt(mcf, 3)} MCF × ${fmt(heatingValue, 2)} BTU/scf ÷ 1,000 = ${fmt(energy, 4)} MMBtu`,
+          `${fmt(mmbtu, 3)} MMBtu × 1,000 ÷ ${fmt(heatingValue, 2)} = ${fmt(volume, 4)} MCF`,
+        ],
+        note: "Assumes MCF means 1,000 standard cubic feet and the entered heating value is on a compatible standard basis. Confirm contract and billing conditions before use.",
+      };
+    },
+  },
+  {
+    id: "nozzle-discharge",
+    title: "Nozzle discharge estimate",
+    category: "Flow",
+    description: "Estimate theoretical discharge from nozzle diameter and pressure using the workbook's coefficient.",
+    access: "pro",
+    fields: [
+      field("diameter", "Nozzle orifice diameter", "in", 2, 0.01),
+      field("pressure", "Orifice pressure", "psi", 250, 1),
+      field("nozzleCount", "Number of nozzles", "nozzles", 1, 1),
+    ],
+    calculate: ({ diameter, pressure, nozzleCount }) => {
+      const headFeet = pressure / 0.433;
+      const perNozzle = 19.636 * (0.982 * diameter ** 2) * Math.sqrt(headFeet);
+      const total = perNozzle * nozzleCount;
+      return {
+        outputs: [
+          { label: "Theoretical flow per nozzle", value: perNozzle, unit: "GPM" },
+          { label: "Total theoretical flow", value: total, unit: "GPM" },
+          { label: "Total theoretical flow", value: total * 0.0238077214, unit: "bbl/min" },
+        ],
+        equation: "Head(ft H₂O) = pressure(psi) ÷ 0.433; flow(nozzle) = 19.636 × (0.982 × diameter²) × √head; total flow = flow × nozzle count",
+        steps: [
+          `Head = ${fmt(pressure, 2)} ÷ 0.433 = ${fmt(headFeet, 3)} ft H₂O`,
+          `Per-nozzle flow = 19.636 × (0.982 × ${fmt(diameter, 3)}²) × √${fmt(headFeet, 3)} = ${fmt(perNozzle, 2)} GPM`,
+          `Total flow = ${fmt(perNozzle, 2)} × ${fmt(nozzleCount, 0)} = ${fmt(total, 2)} GPM`,
+        ],
+        note: "Uses the legacy workbook's theoretical coefficient and does not model discharge coefficient changes, fluid properties, piping losses, nozzle limits, or pump curves. Do not use alone to select or operate pressurized equipment.",
+      };
+    },
+  },
+  {
+    id: "piston-pump-capacity",
+    title: "Piston pump volume",
+    category: "Flow",
+    description: "Estimate displacement and flow from piston size, stroke, piston count, and engine RPM.",
+    access: "pro",
+    fields: [
+      field("diameter", "Piston diameter", "in", 1, 0.01),
+      field("stroke", "Piston stroke", "in", 4, 0.1),
+      field("pistonCount", "Number of pistons", "pistons", 3, 1),
+      field("rpm", "Engine speed", "RPM", 400, 1),
+    ],
+    calculate: ({ diameter, stroke, pistonCount, rpm }) => {
+      const cubicInchesPerRevolution = (3.14159 / 4) * diameter ** 2 * stroke * pistonCount;
+      const gallonsPerRevolution = cubicInchesPerRevolution * 0.00432900433;
+      const gallonsPerMinute = gallonsPerRevolution * rpm;
+      return {
+        outputs: [
+          { label: "Displacement per revolution", value: gallonsPerRevolution, unit: "gal/rev" },
+          { label: "Estimated pump flow", value: gallonsPerMinute, unit: "GPM" },
+          { label: "Displacement per revolution", value: gallonsPerRevolution * 3785.4411931711, unit: "cm³/rev" },
+        ],
+        equation: "Displacement = (π ÷ 4) × piston diameter² × stroke × piston count × 0.00432900433; GPM = displacement × engine RPM",
+        steps: [
+          `Piston displacement = (π ÷ 4) × ${fmt(diameter, 3)}² × ${fmt(stroke, 3)} × ${fmt(pistonCount, 0)} = ${fmt(cubicInchesPerRevolution, 4)} in³/rev`,
+          `Gallons per revolution = ${fmt(cubicInchesPerRevolution, 4)} × 0.00432900433 = ${fmt(gallonsPerRevolution, 6)} gal/rev`,
+          `Estimated flow = ${fmt(gallonsPerRevolution, 6)} × ${fmt(rpm, 1)} = ${fmt(gallonsPerMinute, 3)} GPM`,
+        ],
+        note: "Reproduces the workbook's displacement model and assumes one pumping stroke per engine revolution. Does not account for drive ratio, volumetric efficiency, leakage, valve behavior, or pressure.",
+      };
+    },
+  },
+  {
+    id: "chemical-injection",
+    title: "Pipeline chemical injection",
+    category: "Operations",
+    description: "Estimate pipeline liquid volume, chemical dose, and injection rate from the workbook's ppm method.",
+    access: "pro",
+    fields: [
+      field("od", "Pipe outside diameter", "in", 12.75, 0.001),
+      field("wall", "Pipe wall thickness", "in", 0.406, 0.001),
+      field("length", "Pipeline length", "ft", 5280, 1),
+      field("ppm", "Target chemical concentration", "ppm", 250, 1),
+      field("waterRate", "Water fill rate", "GPM", 100, 1),
+      field("pumpVolume", "Chemical pump volume per stroke", "gal/stroke", 0.0019, 0.0001),
+    ],
+    calculate: ({ od, wall, length, ppm, waterRate, pumpVolume }) => {
+      const insideDiameter = od - 2 * wall;
+      const gallonsPerFoot = insideDiameter ** 2 * 0.0408;
+      const pipelineGallons = gallonsPerFoot * length;
+      const chemicalGallons = (ppm * pipelineGallons) / 1000000;
+      const chemicalPounds = chemicalGallons * 8;
+      const fillTimeMinutes = pipelineGallons / waterRate;
+      const chemicalRate = chemicalGallons / fillTimeMinutes;
+      const strokesPerMinute = chemicalRate / pumpVolume;
+      return {
+        outputs: [
+          { label: "Pipeline liquid volume", value: pipelineGallons, unit: "gal" },
+          { label: "Chemical required", value: chemicalGallons, unit: "gal" },
+          { label: "Chemical mass estimate", value: chemicalPounds, unit: "lb" },
+          { label: "Line fill time", value: fillTimeMinutes, unit: "min" },
+          { label: "Chemical injection rate", value: chemicalRate, unit: "GPM" },
+          { label: "Pump rate", value: strokesPerMinute, unit: "strokes/min" },
+        ],
+        equation: "ID = OD − 2 × WT; pipe gal = ID² × 0.0408 × length; chemical gal = pipe gal × ppm ÷ 1,000,000; injection GPM = chemical gal ÷ (pipe gal ÷ water GPM)",
+        steps: [
+          `Inside diameter = ${fmt(od, 3)} − 2 × ${fmt(wall, 3)} = ${fmt(insideDiameter, 3)} in`,
+          `Pipeline volume = ${fmt(insideDiameter, 3)}² × 0.0408 × ${fmt(length, 1)} = ${fmt(pipelineGallons, 2)} gal`,
+          `Chemical dose = ${fmt(pipelineGallons, 2)} × ${fmt(ppm, 2)} ÷ 1,000,000 = ${fmt(chemicalGallons, 4)} gal (about ${fmt(chemicalPounds, 2)} lb at 8 lb/gal)`,
+          `Fill time = ${fmt(pipelineGallons, 2)} ÷ ${fmt(waterRate, 2)} = ${fmt(fillTimeMinutes, 2)} min; injection = ${fmt(chemicalRate, 5)} GPM or ${fmt(strokesPerMinute, 2)} strokes/min`,
+        ],
+        note: "The source worksheet assumes chemical density of 8 lb/gal and constant water flow. Replace that assumption for the product in use. Verify dose, compatibility, discharge controls, and procedure with qualified personnel.",
+      };
+    },
+  },
+  {
+    id: "gel-slug-sizing",
+    title: "Gel slug estimate",
+    category: "Operations",
+    description: "Estimate gel volume and slug length using the workbook's gallons-per-inch-mile rule.",
+    access: "pro",
+    fields: [
+      field("od", "Pipe outside diameter", "in", 12.75, 0.001),
+      field("wall", "Pipe wall thickness", "in", 0.406, 0.001),
+      field("length", "Pipeline length", "mi", 10, 0.1),
+    ],
+    calculate: ({ od, wall, length }) => {
+      const insideDiameter = od - 2 * wall;
+      const gallonsPerFoot = insideDiameter ** 2 * 0.0408;
+      const gallons = 10 * insideDiameter * length;
+      const slugLength = gallons / gallonsPerFoot;
+      return {
+        outputs: [
+          { label: "Estimated gel volume", value: gallons, unit: "gal" },
+          { label: "Estimated gel volume", value: gallons / 42, unit: "bbl" },
+          { label: "Estimated slug length", value: slugLength, unit: "ft" },
+        ],
+        equation: "ID = OD − 2 × WT; gel volume = 10 × ID(in) × length(mi); slug length = gel gallons ÷ (ID² × 0.0408 gal/ft)",
+        steps: [
+          `Inside diameter = ${fmt(od, 3)} − 2 × ${fmt(wall, 3)} = ${fmt(insideDiameter, 3)} in`,
+          `Gel volume = 10 × ${fmt(insideDiameter, 3)} × ${fmt(length, 2)} = ${fmt(gallons, 2)} gal (${fmt(gallons / 42, 2)} bbl)`,
+          `Gallons per foot = ${fmt(insideDiameter, 3)}² × 0.0408 = ${fmt(gallonsPerFoot, 4)} gal/ft; slug length = ${fmt(slugLength, 2)} ft`,
+        ],
+        note: "Empirical workbook estimate only. Confirm the gel formulation, required slug size, line condition, and job procedure; this rule is not a displacement or cleaning design model.",
+      };
+    },
+  },
+  {
+    id: "gauging-plate-sizing",
+    title: "Gauging plate sizing",
+    category: "Field",
+    description: "Estimate plate diameter as a selected percentage of the pipe's calculated inside diameter.",
+    access: "pro",
+    fields: [
+      field("od", "Pipe outside diameter", "in", 12.75, 0.001),
+      field("wall", "Heaviest pipe wall thickness", "in", 0.562, 0.001),
+      field("percent", "Plate percentage of inside diameter", "%", 94, 0.1),
+    ],
+    calculate: ({ od, wall, percent }) => {
+      const insideDiameter = od - 2 * wall;
+      const plateDiameter = insideDiameter * percent / 100;
+      return {
+        outputs: [
+          { label: "Pipe inside diameter", value: insideDiameter, unit: "in" },
+          { label: "Estimated gauging plate diameter", value: plateDiameter, unit: "in" },
+        ],
+        equation: "Inside diameter = OD − 2 × heaviest wall; plate diameter = inside diameter × selected percentage",
+        steps: [
+          `Inside diameter = ${fmt(od, 3)} − 2 × ${fmt(wall, 3)} = ${fmt(insideDiameter, 3)} in`,
+          `Plate diameter = ${fmt(insideDiameter, 3)} × ${fmt(percent, 2)}% = ${fmt(plateDiameter, 3)} in`,
+        ],
+        note: "Uses the worksheet's default 94% factor and user-entered OD rather than its limited nominal-size lookup table. Verify the governing specification, pig/plate requirements, welds, bends, and actual pipe dimensions before fabrication.",
+      };
+    },
+  },
+  {
+    id: "pipe-buoyancy",
+    title: "Pipe buoyancy estimate",
+    category: "Design",
+    description: "Estimate static upward or downward force from pipe, coating, and displaced fluid geometry.",
+    access: "pro",
+    fields: [
+      field("od", "Pipe outside diameter", "in", 12.75, 0.001),
+      field("wall", "Pipe wall thickness", "in", 0.406, 0.001),
+      field("length", "Pipe length", "ft", 100, 1),
+      field("coatingThickness", "Coating thickness", "in", 0, 0.01),
+      field("steelDensity", "Steel density", "lb/ft³", 490, 1),
+      field("coatingDensity", "Coating density", "lb/ft³", 150, 1),
+      field("fluidDensity", "Surrounding fluid density", "lb/ft³", 62.4, 0.1),
+    ],
+    calculate: ({ od, wall, length, coatingThickness, steelDensity, coatingDensity, fluidDensity }) => {
+      const outsideRadiusFeet = od / 24;
+      const insideRadiusFeet = (od - 2 * wall) / 24;
+      const coatedRadiusFeet = (od + 2 * coatingThickness) / 24;
+      const steelArea = Math.PI * (outsideRadiusFeet ** 2 - insideRadiusFeet ** 2);
+      const coatingArea = Math.PI * (coatedRadiusFeet ** 2 - outsideRadiusFeet ** 2);
+      const displacedArea = Math.PI * coatedRadiusFeet ** 2;
+      const steelWeightPerFoot = steelArea * steelDensity;
+      const coatingWeightPerFoot = coatingArea * coatingDensity;
+      const buoyancyPerFoot = displacedArea * fluidDensity - steelWeightPerFoot - coatingWeightPerFoot;
+      return {
+        outputs: [
+          { label: "Displaced fluid weight", value: displacedArea * fluidDensity, unit: "lb/ft" },
+          { label: "Steel weight", value: steelWeightPerFoot, unit: "lb/ft" },
+          { label: "Coating weight", value: coatingWeightPerFoot, unit: "lb/ft" },
+          { label: "Net force (positive is upward)", value: buoyancyPerFoot, unit: "lb/ft" },
+          { label: "Net force over entered length", value: buoyancyPerFoot * length, unit: "lbf" },
+        ],
+        equation: "Net buoyancy per foot = fluid density × coated outside area − steel density × steel-wall area − coating density × coating-annulus area",
+        steps: [
+          `Inside diameter = ${fmt(od, 3)} − 2 × ${fmt(wall, 3)} = ${fmt(od - 2 * wall, 3)} in`,
+          `Displaced weight = π × (${fmt(od + 2 * coatingThickness, 3)} ÷ 24)² × ${fmt(fluidDensity, 2)} = ${fmt(displacedArea * fluidDensity, 3)} lb/ft`,
+          `Steel = ${fmt(steelArea, 5)} ft² × ${fmt(steelDensity, 2)} = ${fmt(steelWeightPerFoot, 3)} lb/ft; coating = ${fmt(coatingArea, 5)} ft² × ${fmt(coatingDensity, 2)} = ${fmt(coatingWeightPerFoot, 3)} lb/ft`,
+          `Net = ${fmt(displacedArea * fluidDensity, 3)} − ${fmt(steelWeightPerFoot, 3)} − ${fmt(coatingWeightPerFoot, 3)} = ${fmt(buoyancyPerFoot, 3)} lb/ft`,
+        ],
+        note: "Simplified fully submerged static geometry. Positive values indicate upward force. Excludes contents, soil cover, anchors, current, restraint, safety factors, and construction conditions; not an uplift or anchoring design.",
+      };
+    },
+  },
+  {
+    id: "horizontal-tank-volume",
+    title: "Horizontal tank volume",
+    category: "Volume",
+    description: "Calculate liquid volume in a horizontal flat-end cylindrical tank from its level height.",
+    access: "pro",
+    fields: [
+      field("diameter", "Tank inside diameter", "in", 45, 0.1),
+      field("length", "Tank inside length", "in", 146, 0.1),
+      field("level", "Liquid height from bottom", "in", 22.5, 0.1),
+    ],
+    calculate: ({ diameter, length, level }) => {
+      const radius = diameter / 2;
+      const offset = radius - level;
+      const segmentArea = radius ** 2 * Math.acos(offset / radius) -
+        offset * Math.sqrt(Math.max(0, radius ** 2 - offset ** 2));
+      const cubicInches = segmentArea * length;
+      const gallons = cubicInches / 231;
+      return {
+        outputs: [
+          { label: "Liquid volume", value: gallons, unit: "gal" },
+          { label: "Liquid volume", value: gallons / 42, unit: "bbl" },
+          { label: "Fill percentage", value: (segmentArea / (Math.PI * radius ** 2)) * 100, unit: "%" },
+        ],
+        equation: "Segment area = r² × arccos((r − h) ÷ r) − (r − h) × √(r² − (r − h)²); gallons = segment area × tank length ÷ 231",
+        steps: [
+          `Radius = ${fmt(diameter, 3)} ÷ 2 = ${fmt(radius, 3)} in; liquid height = ${fmt(level, 3)} in`,
+          `Circular-segment area = ${fmt(segmentArea, 3)} in²`,
+          `Volume = ${fmt(segmentArea, 3)} × ${fmt(length, 2)} ÷ 231 = ${fmt(gallons, 3)} gal (${fmt(gallons / 42, 3)} bbl)`,
+        ],
+        note: "Exact circular-segment geometry for a horizontal cylinder with flat ends. Assumes the entered dimensions are internal; excludes dished ends, internals, tilt, dead volume, and calibration-table corrections.",
+      };
+    },
+  },
+  {
+    id: "tank-gas-storage",
+    title: "Tank gas storage & runtime",
+    category: "Gas",
+    description: "Estimate usable standard gas volume and runtime from tank capacity, pressure range, and meter demand.",
+    access: "pro",
+    fields: [
+      field("tankVolume", "Tank water capacity", "gal", 8000, 1),
+      field("fillPressure", "Tank fill pressure", "psig", 250, 1),
+      field("minimumPressure", "Minimum usable tank pressure", "psig", 20, 1),
+      field("standardPressure", "Reference atmospheric pressure", "psia", 13.65, 0.01),
+      field("meterPressure", "Meter pressure", "psig", 56, 1),
+      field("meterFlow", "Meter flow", "CF/min", 20, 0.1),
+    ],
+    calculate: ({ tankVolume, fillPressure, minimumPressure, standardPressure, meterPressure, meterFlow }) => {
+      const tankVolumeCubicFeet = tankVolume * 0.1337;
+      const usableGas = tankVolumeCubicFeet * ((fillPressure - minimumPressure) / standardPressure);
+      const correctedDemand = ((meterPressure + standardPressure) / standardPressure) * 60 * meterFlow;
+      const runtime = usableGas / correctedDemand;
+      return {
+        outputs: [
+          { label: "Estimated usable gas", value: usableGas, unit: "ft³" },
+          { label: "Pressure-corrected meter demand", value: correctedDemand, unit: "ft³/h" },
+          { label: "Estimated runtime", value: runtime, unit: "h" },
+        ],
+        equation: "Tank volume(ft³) = water capacity(gal) × 0.1337; usable gas = tank volume × (fill psig − minimum psig) ÷ reference psia; corrected demand = ((meter psig + reference psia) ÷ reference psia) × 60 × meter CF/min",
+        steps: [
+          `Tank volume = ${fmt(tankVolume, 2)} × 0.1337 = ${fmt(tankVolumeCubicFeet, 3)} ft³`,
+          `Usable gas = ${fmt(tankVolumeCubicFeet, 3)} × (${fmt(fillPressure, 2)} − ${fmt(minimumPressure, 2)}) ÷ ${fmt(standardPressure, 2)} = ${fmt(usableGas, 2)} ft³`,
+          `Corrected demand = ((${fmt(meterPressure, 2)} + ${fmt(standardPressure, 2)}) ÷ ${fmt(standardPressure, 2)}) × 60 × ${fmt(meterFlow, 2)} = ${fmt(correctedDemand, 2)} ft³/h`,
+          `Runtime = ${fmt(usableGas, 2)} ÷ ${fmt(correctedDemand, 2)} = ${fmt(runtime, 3)} h`,
+        ],
+        note: "Reproduces the workbook's pressure-ratio estimate for an ideal gas and assumes constant meter demand. Verify the tank's rated water capacity, minimum usable pressure, gas standard conditions, and regulator/meter behavior.",
+      };
+    },
+  },
 ];
 
 export function getCalculator(id: CalculatorId): CalculatorDefinition {
@@ -786,6 +1487,120 @@ export function validateCalculatorInputs(
     case "hoop-stress-screen":
       if (insideDiameter(inputs.od, inputs.wall) <= 0) return "Pipe inside diameter must be greater than zero.";
       if (inputs.allowableStress <= 0) return "User-specified allowable stress must be greater than zero.";
+      break;
+    case "gas-rate-time":
+      if (inputs.flowRate <= 0) return "Gas flow rate must be greater than zero.";
+      if (inputs.hours + inputs.minutes / 60 <= 0) return "Elapsed time must be greater than zero.";
+      if (inputs.targetVolume <= 0) return "Target gas volume must be greater than zero.";
+      break;
+    case "gas-linepack":
+      if (insideDiameter(inputs.od, inputs.wall) <= 0) return "Pipe inside diameter must be greater than zero.";
+      if (inputs.wall <= 0 || inputs.length <= 0) return "Wall thickness and pipeline length must be greater than zero.";
+      break;
+    case "gas-line-sizing":
+      if (insideDiameter(inputs.od, inputs.wall) <= 0) return "Pipe inside diameter must be greater than zero.";
+      if (inputs.wall <= 0 || inputs.length <= 0 || inputs.barometricPressure <= 0) {
+        return "Wall thickness, pipeline length, and atmospheric pressure must be greater than zero.";
+      }
+      if (inputs.startingPressure + inputs.barometricPressure <= inputs.endingPressure + inputs.barometricPressure) {
+        return "Starting absolute pressure must be greater than ending absolute pressure.";
+      }
+      break;
+    case "pipeline-pressure-screens":
+      if (insideDiameter(inputs.od, inputs.wall) <= 0) return "Pipe inside diameter must be greater than zero.";
+      if (inputs.wall <= 0 || inputs.smys <= 0 || inputs.designFactor <= 0 || inputs.designFactor > 1) {
+        return "Wall thickness, specified yield strength, and design factor (up to 1) must be valid.";
+      }
+      break;
+    case "welding-rod-quantity":
+      if (inputs.pipeSize <= 0 || inputs.weldCount <= 0) {
+        return "Pipe size and weld count must be greater than zero.";
+      }
+      if (!Number.isInteger(inputs.weldCount)) return "Weld count must be a whole number.";
+      break;
+    case "odorant-conversion":
+      break;
+    case "tape-coating":
+      if (inputs.od <= 0 || inputs.length <= 0 || inputs.rollLength <= 0 || inputs.rollWidth <= 0) {
+        return "Pipe dimensions and roll dimensions must be greater than zero.";
+      }
+      if (inputs.overlapPercent >= 100) return "Tape overlap must be less than 100%.";
+      break;
+    case "gas-blending":
+      if (inputs.startingVolume <= 0 || inputs.startingBtu <= 0 || inputs.targetBtu <= 0 || inputs.blendBtu < 0) {
+        return "Starting volume and starting/target heating values must be positive; blending-stream heating value cannot be negative.";
+      }
+      if (inputs.targetBtu <= Math.min(inputs.startingBtu, inputs.blendBtu) ||
+        inputs.targetBtu >= Math.max(inputs.startingBtu, inputs.blendBtu)) {
+        return "Target heating value must lie strictly between the two stream heating values.";
+      }
+      break;
+    case "weld-coupon-strength":
+      if (
+        inputs.width1 <= 0 || inputs.width2 <= 0 ||
+        inputs.thickness1 <= 0 || inputs.thickness2 <= 0 ||
+        inputs.gagePressure <= 0 || inputs.multiplier <= 0
+      ) {
+        return "Coupon dimensions, test pressure, and multiplier must be greater than zero.";
+      }
+      break;
+    case "methanol-drying":
+      if (inputs.diameter <= 0 || inputs.length <= 0) {
+        return "Pipe diameter and pipeline length must be greater than zero.";
+      }
+      break;
+    case "h2s-conversion":
+      break;
+    case "gas-energy-conversion":
+      if (inputs.heatingValue <= 0) return "Heating value must be greater than zero.";
+      break;
+    case "nozzle-discharge":
+      if (inputs.diameter <= 0 || inputs.nozzleCount <= 0) {
+        return "Nozzle diameter and nozzle count must be greater than zero.";
+      }
+      if (!Number.isInteger(inputs.nozzleCount)) return "Nozzle count must be a whole number.";
+      break;
+    case "piston-pump-capacity":
+      if (inputs.diameter <= 0 || inputs.stroke <= 0 || inputs.pistonCount <= 0 || inputs.rpm <= 0) {
+        return "Piston dimensions, piston count, and engine speed must be greater than zero.";
+      }
+      if (!Number.isInteger(inputs.pistonCount)) return "Piston count must be a whole number.";
+      break;
+    case "chemical-injection":
+      if (insideDiameter(inputs.od, inputs.wall) <= 0) return "Pipe inside diameter must be greater than zero.";
+      if (inputs.wall <= 0 || inputs.length <= 0 || inputs.waterRate <= 0 || inputs.pumpVolume <= 0) {
+        return "Wall thickness, pipeline length, water fill rate, and pump volume per stroke must be greater than zero.";
+      }
+      break;
+    case "gel-slug-sizing":
+      if (insideDiameter(inputs.od, inputs.wall) <= 0) return "Pipe inside diameter must be greater than zero.";
+      if (inputs.wall <= 0 || inputs.length <= 0) return "Wall thickness and pipeline length must be greater than zero.";
+      break;
+    case "gauging-plate-sizing":
+      if (insideDiameter(inputs.od, inputs.wall) <= 0) return "Pipe inside diameter must be greater than zero.";
+      if (inputs.wall <= 0 || inputs.percent <= 0 || inputs.percent > 100) {
+        return "Plate percentage must be greater than zero and no more than 100%.";
+      }
+      break;
+    case "pipe-buoyancy":
+      if (insideDiameter(inputs.od, inputs.wall) <= 0) return "Pipe inside diameter must be greater than zero.";
+      if (inputs.wall <= 0 || inputs.length <= 0 || inputs.steelDensity <= 0 || inputs.fluidDensity <= 0) {
+        return "Wall thickness, pipe length, steel density, and fluid density must be greater than zero.";
+      }
+      break;
+    case "horizontal-tank-volume":
+      if (inputs.diameter <= 0 || inputs.length <= 0) {
+        return "Tank diameter and length must be greater than zero.";
+      }
+      if (inputs.level > inputs.diameter) return "Liquid height cannot exceed tank diameter.";
+      break;
+    case "tank-gas-storage":
+      if (inputs.tankVolume <= 0 || inputs.fillPressure <= inputs.minimumPressure) {
+        return "Tank capacity must be positive and fill pressure must exceed minimum usable pressure.";
+      }
+      if (inputs.standardPressure <= 0 || inputs.meterFlow <= 0) {
+        return "Reference pressure and meter flow must be greater than zero.";
+      }
       break;
   }
   return null;

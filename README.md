@@ -23,10 +23,32 @@ ONG Formulas is a responsive pipeline-calculator website for **ongformulas.com**
 | Pro | Pipe coating area | External cylinder area and coating-shell volume |
 | Pro | Trench & backfill volume | Rectangular excavation and pipe displacement |
 | Pro | Thin-wall hoop stress screen | Barlow-style thin-wall stress estimate; screening only |
+| Pro | Gas flow volume & time | `Handy Formulas (5) 1.xlsm` — “Gas Rate and Time” |
+| Pro | Gas linepack inventory | `Handy Formulas (5) 1.xlsm` — “Gas Vol” |
+| Pro | Gas line flow capacity | `Handy Formulas (5) 1.xlsm` — “Line Sizing” |
+| Pro | Pipeline pressure screens | `Handy Formulas (5) 1.xlsm` — “PL Design” and “Hot Taps or Welding” |
+| Pro | Welding rod estimate | `Handy Formulas (5) 1.xlsm` — “Welding Rod” |
+| Pro | Odorant conversions | `Handy Formulas (5) 1.xlsm` — “Odorant” |
+| Pro | Pipe tape coating | `Handy Formulas (5) 1.xlsm` — “Tape Coat” |
+| Pro | Gas blending | `Handy Formulas (5) 1.xlsm` — “Blending” |
+| Pro | Weld coupon tensile strength | `Handy Formulas (5) 1.xlsm` — “Tensile” |
+| Pro | Pipeline methanol estimate | `Handy Formulas (5) 1.xlsm` — “Drying” |
+| Pro | H₂S concentration conversion | `Handy Formulas (5) 1.xlsm` — “H2S” |
+| Pro | Gas volume & energy conversion | `Handy Formulas (5) 1.xlsm` — “MCF to MMBTU” |
+| Pro | Nozzle discharge estimate | `Calculations Cheat sheet 2.xlsx` — “Nozzles” |
+| Pro | Piston pump volume | `Calculations Cheat sheet 2.xlsx` — “Piston Pump Volumes” |
+| Pro | Pipeline chemical injection | `Calculations Cheat sheet 2.xlsx` — “Chemical Injection” |
+| Pro | Gel slug estimate | `Calculations Cheat sheet 2.xlsx` — “Gel Slugs” |
+| Pro | Gauging plate sizing | `Calculations Cheat sheet 2.xlsx` — “Gauging Plate Sizing” |
+| Pro | Pipe buoyancy estimate | `Calculations Cheat sheet 2.xlsx` — “Pipe Buoyancy”; transparent cross-sectional geometry |
+| Pro | Horizontal tank volume | `Handy Formulas (5) 1.xlsm` — “Tanks”; exact circular-segment geometry |
+| Pro | Tank gas storage & runtime | `Handy Formulas (5) 1.xlsm` — “Tank Truck” |
 
 Each calculator shows its equation, definitions, and the current worked substitution. **Export PDF** downloads a report containing the selected calculator, entered values, equations, worked steps, and results.
 
-The engineering relations complement the workbook-based tools. The Darcy-Weisbach model estimates straight-pipe friction loss for steady, incompressible liquid flow; it excludes fittings, elevation, and transients. The hoop-stress screen is not an MAOP calculation or code design. Verify assumptions, material data, units, and applicable standards with a qualified engineer before using results for design, construction, or operations.
+The engineering relations complement the workbook-based tools. The Darcy-Weisbach model estimates straight-pipe friction loss for steady, incompressible liquid flow; it excludes fittings, elevation, and transients. The hoop-stress and pipeline-pressure screens are not MAOP calculations or code designs. Gas linepack uses the workbook's linear compressibility approximation, while gas line sizing uses its simplified relation. The legacy tank-volume worksheet returned an error, so the app uses exact circular-segment geometry; the buoyancy tool uses explicit pipe/coating/fluid cross-sectional areas rather than the worksheet's shorthand. Verify assumptions, material data, units, and applicable standards with a qualified engineer before using results for design, construction, or operations.
+
+The four supplied workbooks contain additional lookup tables, broken/external references, and multi-segment hydrostatic-test workflows; those have not been presented as independent verified calculators. The pipeline-volume workbook's alcohol-capacity column does not follow a consistent multiplier of gallons per mile, so no generic alcohol estimate is inferred from it.
 
 Formula references: [Darcy-Weisbach major loss](https://www.engineeringtoolbox.com/darcy-weisbach-equation-d_646.html) and [linear thermal expansion](https://www.engineeringtoolbox.com/linear-thermal-expansion-d_1379.html). The implementation and engineering references are estimates, not a substitute for governing codes or project specifications.
 
