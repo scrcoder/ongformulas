@@ -1,0 +1,28 @@
+{
+  "expo": {
+    "name": "ONG Formulas",
+    "slug": "ong-formulas",
+    "version": "1.0.0",
+    "platforms": ["ios", "android"],
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "bundleIdentifier": "com.ongformulas.app",
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "com.ongformulas.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#E6F4FE",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "plugins": [
+      "expo-sharing"
+    ]
+  }
+}
