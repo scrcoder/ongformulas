@@ -16,7 +16,7 @@ ONG Formulas is a responsive pipeline-calculator website for **ongformulas.com**
 
 Each calculator shows its equation, definitions, and the current worked substitution. **Export PDF** downloads a report containing the selected calculator, entered values, equations, worked steps, and results.
 
-The initial product configuration is in `lib/product.ts`: the tools listed above are the free/Pro split and the editable display price is **$19/month**. Stripe uses a recurring Price ID configured in the environment; the configured Stripe Price is authoritative for checkout.
+The initial product configuration is in `lib/product.ts`: the tools listed above are the free/Pro split, with **$15/month** recurring or **$75** one-time for lifetime access. The Stripe Price IDs configured in Supabase are authoritative for checkout.
 
 ## Local setup
 
@@ -31,7 +31,7 @@ The app remains useful if credentials are left blank. In that case, signup, Pro 
 
 Create a Supabase project and set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`. Apply [`supabase/schema.sql`](supabase/schema.sql) in the Supabase SQL editor. Enable email/password authentication and set the site's allowed redirect URL to `http://localhost:3000/**` for local work and `https://ongformulas.com/**` for production.
 
-`SUPABASE_SERVICE_ROLE_KEY` is only used by the Stripe webhook route. Keep it private; never add a `NEXT_PUBLIC_` prefix.
+Subscription status is read directly from the user's row under row-level security. Stripe operations run in Supabase Edge Functions; no server routes or private credentials are included in the GitHub Pages site.
 
 ## iOS and Android app
 
@@ -45,26 +45,46 @@ Subscriptions are purchased and managed on the website through Stripe; the mobil
 
 ### Stripe
 
-Create a recurring subscription Price and set its ID as `STRIPE_PRO_PRICE_ID`. Set `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` in the server environment. Register a Stripe webhook for `https://ongformulas.com/api/stripe/webhook` and subscribe to:
+Create a recurring subscription Price for $15/month and a one-time Price for $75 in Stripe. Install and link the Supabase CLI to your project, then deploy the backend functions:
+
+```sh
+supabase login
+supabase link --project-ref <your-project-ref>
+supabase functions deploy create-checkout
+supabase functions deploy billing-portal
+supabase functions deploy stripe-webhook --no-verify-jwt
+supabase secrets set STRIPE_SECRET_KEY=<secret-key> STRIPE_MONTHLY_PRICE_ID=<monthly-price-id> STRIPE_LIFETIME_PRICE_ID=<lifetime-price-id> STRIPE_WEBHOOK_SECRET=<webhook-signing-secret> SITE_URL=https://ongformulas.com
+```
+
+Configure the Stripe webhook endpoint as `https://<your-project-ref>.supabase.co/functions/v1/stripe-webhook` and subscribe to:
 
 - `checkout.session.completed`
+- `checkout.session.async_payment_succeeded`
 - `customer.subscription.created`
 - `customer.subscription.updated`
 - `customer.subscription.deleted`
+- `charge.refunded`
 
-Enable Stripe's customer billing portal so existing Pro subscribers can update their payment method or cancel.
+Enable Stripe's customer billing portal so monthly subscribers can update their payment method or cancel. Lifetime access is recorded after Stripe confirms the one-time payment; refunded lifetime purchases lose access. Supabase provides `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY` to Edge Functions. Keep the Stripe secrets in Supabase's function secrets, never in GitHub Pages variables or the browser bundle.
 
-For local webhook testing, use the Stripe CLI to forward events to `http://localhost:3000/api/stripe/webhook`; set the CLI-provided signing secret as `STRIPE_WEBHOOK_SECRET`.
+For local function testing, copy `supabase/functions/.env.example` to `supabase/functions/.env` and add test-mode Stripe values. Run `supabase functions serve --env-file supabase/functions/.env --no-verify-jwt`; the checkout and portal functions still verify the caller with Supabase Auth. Forward Stripe CLI events to the local `stripe-webhook` function and use the CLI-provided signing secret.
 
 ### Environment variables
 
-See `.env.example` for the full list. `NEXT_PUBLIC_SITE_URL` must be the canonical origin used for Checkout return URLs. A Stripe recurring Price ID is required in addition to the secret key.
+See `.env.example` and `mobile/.env.example` for browser-safe settings. The GitHub Actions build reads `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, and optional `NEXT_PUBLIC_BASE_PATH` from repository variables. The Supabase function secrets are configured separately as described above.
 
-## Deploying on ongformulas.com
+## Deploying on GitHub Pages
 
-Deploy the Next.js app to a host that supports Next.js route handlers (for example, Vercel), add `ongformulas.com` and `www.ongformulas.com` in that host's domain settings, and configure the host's displayed DNS records with the domain registrar. Set `NEXT_PUBLIC_SITE_URL=https://ongformulas.com` and all server-side secrets in the hosting provider's environment settings, then add the production URL to Supabase's allowed redirect URLs and Stripe's webhook endpoint.
+The Next.js app is configured for static export. The workflow at `.github/workflows/deploy-pages.yml` builds the site and publishes `out/` to GitHub Pages when changes are pushed to `main`.
 
-This repository configures the app's canonical URL; it does **not** change registrar DNS or deploy the site. DNS propagation and ownership verification must be completed with the domain registrar and hosting provider.
+1. In the repository settings, enable **Pages** with **GitHub Actions** as the build and deployment source.
+2. Add the repository variables `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`. Set `NEXT_PUBLIC_BASE_PATH` only if you deploy under a project subpath; leave it blank for the `ongformulas.com` custom domain.
+3. Configure `ongformulas.com` in GitHub Pages. The `public/CNAME` file is included in the deployment artifact; add the DNS records GitHub specifies at the domain registrar and wait for verification and TLS provisioning.
+4. Add `https://ongformulas.com/**` to Supabase's allowed redirect URLs. Configure the Stripe Edge Function secrets and webhook as described above.
+
+GitHub Pages serves only static files and cannot run Next.js route handlers. This deployment therefore keeps the website static and uses Supabase Edge Functions for authenticated Stripe Checkout, the billing portal, and webhook processing. The GitHub Pages workflow does not deploy Supabase functions or change registrar DNS.
+
+For the default `https://scrcoder.github.io/ongformulas/` project URL, remove `public/CNAME` and set `NEXT_PUBLIC_BASE_PATH=/ongformulas`. The custom domain deployment uses the included CNAME file and an empty base path.
 
 ## Verification
 

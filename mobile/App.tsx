@@ -27,6 +27,7 @@ import {
   type CalculatorId,
   type CalculatorInputs,
 } from "../lib/calculators";
+import { product } from "../lib/product";
 
 type Account = { id: string; email: string | null };
 type AuthMode = "sign-in" | "sign-up";
@@ -93,6 +94,7 @@ export default function App() {
   const [account, setAccount] = useState<Account | null>(null);
   const [isPro, setIsPro] = useState(false);
   const [subscriptionStatus, setSubscriptionStatus] = useState("free");
+  const [subscriptionPlan, setSubscriptionPlan] = useState<"monthly" | "lifetime" | null>(null);
   const [authVisible, setAuthVisible] = useState(false);
   const [authMode, setAuthMode] = useState<AuthMode>("sign-in");
   const [email, setEmail] = useState("");
@@ -113,7 +115,7 @@ export default function App() {
       if (!supabase) return;
       const { data, error } = await supabase
         .from("subscriptions")
-        .select("status")
+        .select("status,plan_type")
         .eq("user_id", userId)
         .maybeSingle();
       if (error) {
@@ -124,6 +126,7 @@ export default function App() {
       const status = data?.status || "free";
       setSubscriptionStatus(status);
       setIsPro(status === "active" || status === "trialing");
+      setSubscriptionPlan(data?.plan_type === "lifetime" ? "lifetime" : data ? "monthly" : null);
     },
     [supabase],
   );
@@ -151,6 +154,7 @@ export default function App() {
       } else {
         setIsPro(false);
         setSubscriptionStatus("free");
+        setSubscriptionPlan(null);
       }
     });
     return () => {
@@ -440,10 +444,16 @@ export default function App() {
             <Text style={styles.proFeature}>✓  Water pig tracking</Text>
             <Text style={styles.proFeature}>✓  Pig trap sizing &amp; PDF reports</Text>
           </View>
-          <Pressable style={styles.proButton} onPress={() => void openWebsiteBilling()}>
-            <Text style={styles.proButtonText}>{hasBillingRecord ? "Manage subscription on the website" : "Explore Pro on ongformulas.com  ↗"}</Text>
-          </Pressable>
-          <Text style={styles.billingNote}>Website subscriptions are collected by Stripe.</Text>
+          {isPro && subscriptionPlan === "lifetime" ? (
+            <Text style={styles.billingNote}>Lifetime Pro access is active.</Text>
+          ) : (
+            <>
+              <Pressable style={styles.proButton} onPress={() => void openWebsiteBilling()}>
+                <Text style={styles.proButtonText}>{hasBillingRecord && subscriptionPlan !== "lifetime" ? "Manage monthly plan on the website" : `View ${product.monthlyDisplayPrice}/month or ${product.lifetimeDisplayPrice} lifetime on the website  ↗`}</Text>
+              </Pressable>
+              <Text style={styles.billingNote}>Website payments are processed securely by Stripe.</Text>
+            </>
+          )}
         </View>
 
         <View style={styles.disclaimer}>

@@ -230,3 +230,27 @@ html[data-theme="dark"] .input-error { color: #ffc2b9; background: #3a2422; }
   .theme-label-dark,
   .theme-label-light { display: none !important; }
 }
+
+.pricing-card { width: min(440px, 100%); }
+.pricing-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin-top: 15px; }
+.pricing-option { min-width: 0; padding: 12px; border: 1px solid #e5ebe1; border-radius: 6px; background: #fbfcf9; }
+.pricing-option-lifetime { background: #f5f8ed; border-color: #dfe9d2; }
+.pricing-option .pricing-price { margin-top: 0; font-size: 25px; white-space: nowrap; }
+.pricing-option .pricing-price span { font-size: 9px; }
+.pricing-option > p { min-height: 27px; color: #78867d; font-size: 8px; line-height: 1.5; margin: 4px 0 10px; }
+.pricing-option .button { width: 100%; min-height: 35px; padding: 0 6px; font-size: 9px; }
+.pricing-manage-link { border: 0; background: transparent; color: #6a815b; padding: 0; margin-top: 12px; font-size: 9px; text-decoration: underline; }
+.lifetime-access { display: flex; align-items: center; justify-content: center; gap: 7px; padding: 12px; border-radius: 5px; background: #eef5e5; color: #4e7443; font-size: 10px; font-weight: 700; }
+html[data-theme="dark"] .pricing-option { background: #142021; border-color: #354541; }
+html[data-theme="dark"] .pricing-option-lifetime { background: #202b21; border-color: #45533a; }
+html[data-theme="dark"] .pricing-option > p,
+html[data-theme="dark"] .pricing-manage-link { color: #aab8b1; }
+html[data-theme="dark"] .lifetime-access { color: #c4dda9; background: #273424; }
+@media (max-width: 800px) {
+  .pricing-section { flex-direction: column; align-items: stretch; }
+  .pricing-copy,
+  .pricing-card { width: 100%; max-width: 520px; margin: 0 auto; }
+}
+@media (max-width: 380px) {
+  .pricing-options { grid-template-columns: 1fr; }
+}

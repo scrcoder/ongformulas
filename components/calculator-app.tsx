@@ -33,13 +33,40 @@ import {
   type CalculatorInputs,
   type CalculatorResult,
 } from "@/lib/calculators";
-import { product } from "@/lib/product";
+import { product, type BillingPlan } from "@/lib/product";
 import { createSupabaseBrowserClient, hasSupabasePublicConfig } from "@/lib/supabase/browser";
 
 type AuthMode = "sign-in" | "sign-up";
 type UserInfo = { email?: string } | null;
+type SupabaseBrowserClient = NonNullable<ReturnType<typeof createSupabaseBrowserClient>>;
+type BillingFunctionName = "create-checkout" | "billing-portal";
+type BillingFunctionResponse = { url?: string; error?: string };
 
 const icons = [Ruler, Droplets, Gauge, Zap, Clock3, Gauge, CircleHelp];
+
+function isResponse(value: unknown): value is Response {
+  return typeof Response !== "undefined" && value instanceof Response;
+}
+
+async function getBillingUrl(
+  supabase: SupabaseBrowserClient,
+  functionName: BillingFunctionName,
+  plan: BillingPlan = "monthly",
+): Promise<string> {
+  const { data, error } = await supabase.functions.invoke<BillingFunctionResponse>(functionName, {
+    body: functionName === "create-checkout" ? { plan } : {},
+  });
+  if (error) {
+    const context = "context" in error ? error.context : null;
+    if (isResponse(context)) {
+      const payload = (await context.json().catch(() => null)) as BillingFunctionResponse | null;
+      throw new Error(payload?.error || error.message);
+    }
+    throw error;
+  }
+  if (!data?.url) throw new Error(data?.error || "The billing service did not return a URL.");
+  return data.url;
+}
 
 function CalculatorIcon({ index, size = 17 }: { index: number; size?: number }) {
   const Icon = icons[index % icons.length];
@@ -133,6 +160,7 @@ export default function CalculatorApp() {
   const [user, setUser] = useState<UserInfo>(null);
   const [isPro, setIsPro] = useState(false);
   const [subscriptionStatus, setSubscriptionStatus] = useState("free");
+  const [subscriptionPlan, setSubscriptionPlan] = useState<BillingPlan | null>(null);
   const [authOpen, setAuthOpen] = useState(false);
   const [authMode, setAuthMode] = useState<AuthMode>("sign-in");
   const [authError, setAuthError] = useState("");
@@ -153,17 +181,24 @@ export default function CalculatorApp() {
   const result = calculator.calculate(inputError ? getInitialInputs(calculator) : inputs);
   const isLocked = calculator.access === "pro" && !isPro;
   const hasBillingRecord = !["free", "signed_out", "not_configured"].includes(subscriptionStatus);
+  const canChoosePlan = !hasBillingRecord ||
+    ["canceled", "incomplete_expired", "refunded"].includes(subscriptionStatus);
   const filteredCalculators = calculators.filter((item) =>
     `${item.title} ${item.category}`.toLowerCase().includes(search.toLowerCase()),
   );
 
-  const refreshSubscription = useCallback(async () => {
+  const refreshSubscription = useCallback(async (userId: string) => {
     if (!supabase) return;
-    const response = await fetch("/api/billing/status", { cache: "no-store" });
-    if (!response.ok) throw new Error("Subscription status could not be refreshed.");
-    const status = (await response.json()) as { isPro: boolean; status: string };
-    setIsPro(status.isPro);
-    setSubscriptionStatus(status.status);
+    const { data, error } = await supabase
+      .from("subscriptions")
+      .select("status,plan_type")
+      .eq("user_id", userId)
+      .maybeSingle();
+    if (error) throw new Error("Subscription status could not be refreshed.");
+    const status = data?.status || "free";
+    setIsPro(status === "active" || status === "trialing");
+    setSubscriptionStatus(status);
+    setSubscriptionPlan(data?.plan_type === "lifetime" ? "lifetime" : data ? "monthly" : null);
   }, [supabase]);
 
   useEffect(() => {
@@ -177,7 +212,7 @@ export default function CalculatorApp() {
       }
       setUser(data.user ? { email: data.user.email } : null);
       if (data.user) {
-        void refreshSubscription().catch(() => {
+        void refreshSubscription(data.user.id).catch(() => {
           if (active) setBillingMessage("Subscription status could not be refreshed.");
         });
       }
@@ -185,12 +220,17 @@ export default function CalculatorApp() {
     const { data } = supabase.auth.onAuthStateChange((_event, session) => {
       setUser(session?.user ? { email: session.user.email } : null);
       if (session?.user) {
-        void refreshSubscription().catch(() => {
-          setBillingMessage("Subscription status could not be refreshed.");
-        });
+        const userId = session.user.id;
+        window.setTimeout(() => {
+          if (!active) return;
+          void refreshSubscription(userId).catch(() => {
+            if (active) setBillingMessage("Subscription status could not be refreshed.");
+          });
+        }, 0);
       } else {
         setIsPro(false);
         setSubscriptionStatus("free");
+        setSubscriptionPlan(null);
       }
     });
     return () => {
@@ -203,6 +243,10 @@ export default function CalculatorApp() {
     setSelectedId(item.id);
     setInputs(getInitialInputs(item));
     setMobileMenuOpen(false);
+  };
+
+  const showPricing = () => {
+    document.getElementById("pricing")?.scrollIntoView({ behavior: "smooth" });
   };
 
   const updateInput = (id: string, value: string) => {
@@ -251,7 +295,7 @@ export default function CalculatorApp() {
     }
   };
 
-  const handleCheckout = async () => {
+  const handleCheckout = async (plan: BillingPlan) => {
     setBillingMessage("");
     if (!user) {
       openAuth("sign-in");
@@ -263,10 +307,7 @@ export default function CalculatorApp() {
     }
     setBusy(true);
     try {
-      const response = await fetch("/api/billing/checkout", { method: "POST" });
-      const payload = (await response.json()) as { url?: string; error?: string };
-      if (!response.ok || !payload.url) throw new Error(payload.error || "Could not start checkout.");
-      window.location.assign(payload.url);
+      window.location.assign(await getBillingUrl(supabase, "create-checkout", plan));
     } catch (error) {
       setBillingMessage(error instanceof Error ? error.message : "Could not start checkout.");
     } finally {
@@ -278,10 +319,8 @@ export default function CalculatorApp() {
     setBillingMessage("");
     setBusy(true);
     try {
-      const response = await fetch("/api/billing/portal", { method: "POST" });
-      const payload = (await response.json()) as { url?: string; error?: string };
-      if (!response.ok || !payload.url) throw new Error(payload.error || "Could not open billing management.");
-      window.location.assign(payload.url);
+      if (!supabase) throw new Error("Supabase account services are not configured yet.");
+      window.location.assign(await getBillingUrl(supabase, "billing-portal"));
     } catch (error) {
       setBillingMessage(error instanceof Error ? error.message : "Could not open billing management.");
     } finally {
@@ -327,12 +366,14 @@ export default function CalculatorApp() {
               <LogIn size={15} /> Sign in
             </button>
           )}
-          {isPro ? (
+          {isPro && subscriptionPlan === "lifetime" ? (
+            <span className="pro-status"><Check size={14} /> Lifetime Pro</span>
+          ) : isPro ? (
             <button className="pro-status" onClick={() => void handleBillingPortal()} disabled={busy}><Check size={14} /> Manage Pro</button>
-          ) : hasBillingRecord ? (
+          ) : hasBillingRecord && subscriptionPlan !== "lifetime" ? (
             <button className="button button-outline button-small" onClick={() => void handleBillingPortal()} disabled={busy}>Manage billing</button>
           ) : (
-            <button className="button button-lime button-small" onClick={() => void handleCheckout()} disabled={busy}>
+            <button className="button button-lime button-small" onClick={showPricing}>
               Go Pro <ArrowRight size={15} />
             </button>
           )}
@@ -410,7 +451,7 @@ export default function CalculatorApp() {
             <div className="sidebar-pro-icon"><Sparkles size={16} /></div>
             <div className="sidebar-pro-title">Go further with Pro</div>
             <p>Unlock pigging, gas flow, and field-ready advanced tools.</p>
-            <button onClick={() => void handleCheckout()} className="sidebar-pro-link">Explore Pro <ArrowRight size={14} /></button>
+            <button onClick={showPricing} className="sidebar-pro-link">Explore Pro <ArrowRight size={14} /></button>
           </div>
           <div className="sidebar-foot">ONG FORMULAS <span>v1.0</span></div>
         </aside>
@@ -440,8 +481,8 @@ export default function CalculatorApp() {
                   <span className="locked-kicker">ONG FORMULAS PRO</span>
                   <h3>Built for the next step.</h3>
                   <p>This advanced calculator is part of Pro. See the method below, then unlock the full tool when you&apos;re ready.</p>
-                  <button className="button button-lime button-full" onClick={() => void handleCheckout()} disabled={busy}>
-                    {user ? "Unlock Pro calculators" : "Sign in to get Pro"} <ArrowRight size={16} />
+                  <button className="button button-lime button-full" onClick={showPricing}>
+                    View Pro plans <ArrowRight size={16} />
                   </button>
                   {!user && <button className="locked-signin" onClick={() => openAuth("sign-in")}>Already subscribed? Sign in</button>}
                 </div>
@@ -532,8 +573,7 @@ export default function CalculatorApp() {
         <div className="pricing-copy"><div className="section-kicker">THE WHOLE TOOLBOX</div><h2>Get the work done.<br /><span>Then get back out there.</span></h2><p>Start with three practical tools. Upgrade when you need the advanced pipeline and pigging calculations.</p></div>
         <div className="pricing-card">
           <div className="pricing-card-top"><span className="pricing-plan">ONG FORMULAS <b>PRO</b></span><span className="pricing-spark"><Sparkles size={15} /></span></div>
-          <div className="pricing-price">{product.proDisplayPrice}<span> / {product.proBillingPeriod}</span></div>
-          <p>One subscription. Every advanced calculator.</p>
+          <p>Choose the Pro access that works for you.</p>
           <div className="pricing-rule" />
           <div className="pricing-features">
             <span><Check size={15} /> Gas velocity &amp; pig speed tools</span>
@@ -541,9 +581,37 @@ export default function CalculatorApp() {
             <span><Check size={15} /> Pig trap dimension ranges</span>
             <span><Check size={15} /> Formula breakdowns &amp; PDF exports</span>
           </div>
-          <button className="button button-lime button-full" onClick={() => void (hasBillingRecord ? handleBillingPortal() : handleCheckout())} disabled={busy}>
-            {hasBillingRecord ? "Manage subscription" : "Unlock Pro"} <ArrowRight size={16} />
-          </button>
+          {isPro && subscriptionPlan === "lifetime" ? (
+            <div className="lifetime-access"><Check size={15} /> Lifetime Pro access is active.</div>
+          ) : isPro || (hasBillingRecord && !canChoosePlan) ? (
+            <button className="button button-outline button-full" onClick={() => void handleBillingPortal()} disabled={busy}>
+              Manage monthly subscription <ArrowRight size={16} />
+            </button>
+          ) : (
+            <>
+              {hasBillingRecord && subscriptionPlan !== "lifetime" && (
+                <button className="pricing-manage-link" onClick={() => void handleBillingPortal()} disabled={busy}>
+                  Manage previous subscription
+                </button>
+              )}
+              <div className="pricing-options">
+                <div className="pricing-option">
+                  <div className="pricing-price">{product.monthlyDisplayPrice}<span> / {product.monthlyBillingPeriod}</span></div>
+                  <p>Recurring subscription. Cancel anytime.</p>
+                  <button className="button button-lime" onClick={() => void handleCheckout("monthly")} disabled={busy}>
+                    Choose monthly
+                  </button>
+                </div>
+                <div className="pricing-option pricing-option-lifetime">
+                  <div className="pricing-price">{product.lifetimeDisplayPrice}<span> {product.lifetimeBillingPeriod}</span></div>
+                  <p>One payment for lifetime Pro access.</p>
+                  <button className="button button-dark" onClick={() => void handleCheckout("lifetime")} disabled={busy}>
+                    Choose lifetime
+                  </button>
+                </div>
+              </div>
+            </>
+          )}
           <div className="pricing-secure"><ShieldCheck size={13} /> Secure checkout by Stripe</div>
         </div>
       </section>
