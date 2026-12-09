@@ -79,6 +79,29 @@ function formatInput(value: number, decimals = 3) {
   });
 }
 
+function sourceFor(id: CalculatorId): string {
+  const sources: Record<CalculatorId, string> = {
+    "pipe-capacity": "Calculations Cheat sheet · Gallons per Foot",
+    "hydrostatic-pressure": "Calculations Cheat sheet · Pressure to Depth",
+    "concrete-volume": "Handy Formulas · Concrete",
+    "gas-velocity": "Handy Formulas · Gas Velocity",
+    "pig-speed": "Handy Formulas · Pig Speed",
+    "water-pig-tracker": "Calculations Cheat sheet · Pig Tracking Water",
+    "pig-trap-dimensions": "Pig Trap Calculator · DPL-YYY",
+    "cylindrical-volume": "Calculations Cheat sheet · Cylindrical Volume",
+    "annular-volume": "Standard concentric-cylinder geometry",
+    "liquid-flow-velocity": "Continuity relation · Q = vA",
+    "liquid-pressure-loss": "Darcy-Weisbach · Colebrook-White",
+    "pipe-steel-weight": "Pipe section geometry · specified material density",
+    "pipe-coating-area": "External cylinder and annulus geometry",
+    "thermal-expansion": "Linear thermal expansion · Engineering ToolBox",
+    "trench-backfill-volume": "Rectangular excavation geometry",
+    "pressure-conversion": "Pressure unit conversions",
+    "hoop-stress-screen": "Thin-wall hoop stress screen · not code design",
+  };
+  return sources[id];
+}
+
 function exportCalculationPdf(
   calculator: CalculatorDefinition,
   inputs: CalculatorInputs,
@@ -414,7 +437,7 @@ export default function CalculatorApp() {
       </section>
 
       <div className="signal-strip">
-        <div><span className="signal-number">07</span><span>FIELD CALCULATORS</span></div>
+        <div><span className="signal-number">{calculators.length.toString().padStart(2, "0")}</span><span>FIELD CALCULATORS</span></div>
         <div><span className="signal-number">01</span><span>FORMULA, ALWAYS VISIBLE</span></div>
         <div><span className="signal-number">PDF</span><span>EXPORT EVERY RESULT</span></div>
         <div className="signal-made"><span className="signal-orbit">✳</span> Made for pipeline people</div>
@@ -450,7 +473,7 @@ export default function CalculatorApp() {
           <div className="sidebar-pro-card">
             <div className="sidebar-pro-icon"><Sparkles size={16} /></div>
             <div className="sidebar-pro-title">Go further with Pro</div>
-            <p>Unlock pigging, gas flow, and field-ready advanced tools.</p>
+            <p>Unlock hydraulics, pigging, and field-ready engineering tools.</p>
             <button onClick={showPricing} className="sidebar-pro-link">Explore Pro <ArrowRight size={14} /></button>
           </div>
           <div className="sidebar-foot">ONG FORMULAS <span>v1.0</span></div>
@@ -562,7 +585,7 @@ export default function CalculatorApp() {
               </div>
             )}
             {result.note && <div className="formula-note"><CircleHelp size={15} /><p>{result.note}</p></div>}
-            <div className="source-row"><span>FORMULA SOURCE</span><span>{calculator.id === "pipe-capacity" ? "Calculations Cheat sheet · Gallons per Foot" : calculator.id === "hydrostatic-pressure" ? "Calculations Cheat sheet · Pressure to Depth" : calculator.id === "concrete-volume" ? "Handy Formulas · Concrete" : calculator.id === "gas-velocity" ? "Handy Formulas · Gas Velocity" : calculator.id === "pig-speed" ? "Handy Formulas · Pig Speed" : calculator.id === "water-pig-tracker" ? "Calculations Cheat sheet · Pig Tracking Water" : "Pig Trap Calculator · DPL-YYY"}</span></div>
+            <div className="source-row"><span>FORMULA SOURCE</span><span>{sourceFor(calculator.id)}</span></div>
           </section>
 
           <div className="disclaimer"><ShieldCheck size={15} /><span>For planning and reference only. Verify results against project specifications, operating conditions, applicable codes, and qualified engineering review.</span></div>
@@ -570,15 +593,15 @@ export default function CalculatorApp() {
       </section>
 
       <section className="pricing-section" id="pricing">
-        <div className="pricing-copy"><div className="section-kicker">THE WHOLE TOOLBOX</div><h2>Get the work done.<br /><span>Then get back out there.</span></h2><p>Start with three practical tools. Upgrade when you need the advanced pipeline and pigging calculations.</p></div>
+        <div className="pricing-copy"><div className="section-kicker">THE WHOLE TOOLBOX</div><h2>Get the work done.<br /><span>Then get back out there.</span></h2><p>Start with practical field tools. Upgrade for advanced pipeline, hydraulic, and engineering estimates.</p></div>
         <div className="pricing-card">
           <div className="pricing-card-top"><span className="pricing-plan">ONG FORMULAS <b>PRO</b></span><span className="pricing-spark"><Sparkles size={15} /></span></div>
           <p>Choose the Pro access that works for you.</p>
           <div className="pricing-rule" />
           <div className="pricing-features">
-            <span><Check size={15} /> Gas velocity &amp; pig speed tools</span>
-            <span><Check size={15} /> Water pig tracking</span>
-            <span><Check size={15} /> Pig trap dimension ranges</span>
+            <span><Check size={15} /> Gas, liquid flow &amp; pressure-loss tools</span>
+            <span><Check size={15} /> Pig tracking, run-time &amp; trap sizing</span>
+            <span><Check size={15} /> Pipe material, coating &amp; design estimates</span>
             <span><Check size={15} /> Formula breakdowns &amp; PDF exports</span>
           </div>
           {isPro && subscriptionPlan === "lifetime" ? (

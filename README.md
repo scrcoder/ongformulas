@@ -6,15 +6,29 @@ ONG Formulas is a responsive pipeline-calculator website for **ongformulas.com**
 
 | Access | Calculator | Workbook basis |
 | --- | --- | --- |
-| Free | Pipeline capacity | `Calculations Cheat sheet 2.xlsx` — “Gallons per Foot”; `Pipeline volumes 3.5 in thru 36 in.xlsx` |
+| Free | Pipeline capacity and per-mile volume | `Calculations Cheat sheet 2.xlsx` — “Gallons per Foot”; `Pipeline volumes 3.5 in thru 36 in.xlsx` |
 | Free | Hydrostatic pressure | `Calculations Cheat sheet 2.xlsx` — “Pressure to Depth” |
 | Free | Concrete volume | `Handy Formulas (5) 1.xlsm` — “Concrete” |
+| Free | Cylindrical volume | Cylindrical-volume relation noted in the supplied calculations sheet |
+| Free | Liquid flow velocity | Standard continuity relation, `v = Q/A` |
+| Free | Thermal expansion | Linear thermal expansion relation |
+| Free | Pressure conversions | Gauge/absolute pressure and US/SI conversions |
 | Pro | Gas velocity | `Handy Formulas (5) 1.xlsm` — “Gas Velocity” |
 | Pro | Pig speed & run time | `Handy Formulas (5) 1.xlsm` — “Pig Speed” |
 | Pro | Water pig tracker | `Calculations Cheat sheet 2.xlsx` — “Pig Tracking Water” |
 | Pro | Pig trap dimensions | `Pig Trap Calculator.xlsm` — “DPL-YYY” |
+| Pro | Annular volume | Concentric-cylinder geometry for fill/displacement estimates |
+| Pro | Liquid line pressure loss | Darcy-Weisbach major-loss equation with Colebrook-White friction factor |
+| Pro | Pipe steel weight | Pipe-wall cross-sectional area and user-specified material density |
+| Pro | Pipe coating area | External cylinder area and coating-shell volume |
+| Pro | Trench & backfill volume | Rectangular excavation and pipe displacement |
+| Pro | Thin-wall hoop stress screen | Barlow-style thin-wall stress estimate; screening only |
 
 Each calculator shows its equation, definitions, and the current worked substitution. **Export PDF** downloads a report containing the selected calculator, entered values, equations, worked steps, and results.
+
+The engineering relations complement the workbook-based tools. The Darcy-Weisbach model estimates straight-pipe friction loss for steady, incompressible liquid flow; it excludes fittings, elevation, and transients. The hoop-stress screen is not an MAOP calculation or code design. Verify assumptions, material data, units, and applicable standards with a qualified engineer before using results for design, construction, or operations.
+
+Formula references: [Darcy-Weisbach major loss](https://www.engineeringtoolbox.com/darcy-weisbach-equation-d_646.html) and [linear thermal expansion](https://www.engineeringtoolbox.com/linear-thermal-expansion-d_1379.html). The implementation and engineering references are estimates, not a substitute for governing codes or project specifications.
 
 The initial product configuration is in `lib/product.ts`: the tools listed above are the free/Pro split, with **$15/month** recurring or **$75** one-time for lifetime access. The Stripe Price IDs configured in Supabase are authoritative for checkout.
 

@@ -54,6 +54,16 @@ function sourceFor(id: CalculatorId) {
     "pig-speed": "Handy Formulas · Pig Speed",
     "water-pig-tracker": "Calculations Cheat sheet · Pig Tracking Water",
     "pig-trap-dimensions": "Pig Trap Calculator · DPL-YYY",
+    "cylindrical-volume": "Calculations Cheat sheet · Cylindrical volume",
+    "annular-volume": "Standard concentric-cylinder geometry",
+    "liquid-flow-velocity": "Engineering relation · Q = vA",
+    "liquid-pressure-loss": "Darcy-Weisbach · Colebrook-White",
+    "pipe-steel-weight": "Pipe section geometry · specified material density",
+    "pipe-coating-area": "External cylinder and annulus geometry",
+    "thermal-expansion": "Linear thermal expansion · Engineering ToolBox",
+    "trench-backfill-volume": "Rectangular excavation geometry",
+    "pressure-conversion": "Pressure unit conversions",
+    "hoop-stress-screen": "Thin-wall hoop stress screening relation",
   };
   return sources[id];
 }
@@ -321,7 +331,7 @@ export default function App() {
             const locked = item.access === "pro" && !isPro;
             return (
               <Pressable key={item.id} onPress={() => selectCalculator(item)} style={[styles.toolChip, active && styles.toolChipActive]}>
-                <Text style={[styles.toolSymbol, active && styles.toolSymbolActive]}>{symbols[index]}</Text>
+                <Text style={[styles.toolSymbol, active && styles.toolSymbolActive]}>{symbols[index % symbols.length]}</Text>
                 <Text style={[styles.toolChipLabel, active && styles.toolChipLabelActive]} numberOfLines={1}>{item.title}</Text>
                 {locked && <Text style={styles.toolLock}>PRO</Text>}
               </Pressable>
@@ -330,7 +340,7 @@ export default function App() {
         </ScrollView>
 
         <View style={styles.calcHeader}>
-          <View style={styles.calcHeaderIcon}><Text style={styles.calcHeaderSymbol}>{symbols[calculators.indexOf(calculator)]}</Text></View>
+          <View style={styles.calcHeaderIcon}><Text style={styles.calcHeaderSymbol}>{symbols[calculators.indexOf(calculator) % symbols.length]}</Text></View>
           <View style={styles.calcHeaderText}>
             <Text style={styles.calcCategory}>{calculator.category.toUpperCase()} · {calculator.access.toUpperCase()}</Text>
             <Text style={styles.calcTitle}>{calculator.title}</Text>
@@ -438,11 +448,11 @@ export default function App() {
         <View style={styles.proCard}>
           <Text style={styles.proEyebrow}>ONG FORMULAS PRO</Text>
           <Text style={styles.proTitle}>More power in your pocket.</Text>
-          <Text style={styles.proDescription}>Gas flow, pig tracking, and advanced field calculators—wherever the line takes you.</Text>
+          <Text style={styles.proDescription}>Hydraulics, pig tracking, and pipeline engineering estimates—wherever the line takes you.</Text>
           <View style={styles.proFeatures}>
-            <Text style={styles.proFeature}>✓  Gas velocity &amp; pig speed</Text>
-            <Text style={styles.proFeature}>✓  Water pig tracking</Text>
-            <Text style={styles.proFeature}>✓  Pig trap sizing &amp; PDF reports</Text>
+            <Text style={styles.proFeature}>✓  Gas, liquid flow &amp; pressure loss</Text>
+            <Text style={styles.proFeature}>✓  Pipe material and coating estimates</Text>
+            <Text style={styles.proFeature}>✓  Pig tracking, trap sizing &amp; PDF reports</Text>
           </View>
           {isPro && subscriptionPlan === "lifetime" ? (
             <Text style={styles.billingNote}>Lifetime Pro access is active.</Text>
