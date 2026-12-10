@@ -91,6 +91,7 @@ function exportCalculationPdf(
   inputs: CalculatorInputs,
   result: CalculatorResult,
   unitSystem: UnitSystem,
+  includeFreeWatermark: boolean,
 ) {
   const pdf = new jsPDF({ unit: "mm", format: "a4" });
   const pageWidth = pdf.internal.pageSize.getWidth();
@@ -156,6 +157,10 @@ function exportCalculationPdf(
     addText(result.note, 9, [105, 121, 127]);
   }
   y += 4;
+  if (includeFreeWatermark) {
+    addText("Generated with ONG Formulas Free - Upgrade for unbranded reports.", 8, [105, 121, 127], true);
+    y += 2;
+  }
   addText(
     "For planning and reference only. Confirm assumptions, units, and operating conditions independently. This report is not an engineering design or a substitute for applicable codes and qualified review.",
     8,
@@ -181,6 +186,7 @@ export default function CalculatorApp() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [unitSystem, setUnitSystem] = useState<UnitSystem>("us");
+  const [freeOnly, setFreeOnly] = useState(false);
 
   const toggleTheme = () => {
     const nextTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
@@ -196,8 +202,10 @@ export default function CalculatorApp() {
   const canChoosePlan = !hasBillingRecord ||
     ["canceled", "incomplete_expired", "refunded"].includes(subscriptionStatus);
   const filteredCalculators = calculators.filter((item) =>
+    (!freeOnly || item.access === "free") &&
     `${item.title} ${item.category}`.toLowerCase().includes(search.toLowerCase()),
   );
+  const freeCalculatorCount = calculators.filter((item) => item.access === "free").length;
 
   const refreshSubscription = useCallback(async (userId: string) => {
     if (!supabase) return;
@@ -442,6 +450,16 @@ export default function CalculatorApp() {
             <input placeholder="Find a calculator..." value={search} onChange={(event) => setSearch(event.target.value)} />
             <span className="search-shortcut">/</span>
           </label>
+          <button
+            type="button"
+            className={`free-only-toggle ${freeOnly ? "free-only-active" : ""}`}
+            aria-pressed={freeOnly}
+            onClick={() => setFreeOnly((current) => !current)}
+          >
+            <Check size={13} aria-hidden="true" />
+            <span>Free tools only</span>
+            <small>{freeCalculatorCount}</small>
+          </button>
           <div className="calc-list">
             {filteredCalculators.map((item) => {
               const originalIndex = calculators.indexOf(item);
@@ -455,7 +473,7 @@ export default function CalculatorApp() {
                 </button>
               );
             })}
-            {filteredCalculators.length === 0 && <p className="no-results">No calculators match that search.</p>}
+            {filteredCalculators.length === 0 && <p className="no-results">No {freeOnly ? "free " : ""}calculators match that search.</p>}
           </div>
           {!isPro && (
             <>
@@ -570,10 +588,10 @@ export default function CalculatorApp() {
                       ))}
                     </div>
                   )}
-                  <button className="button button-dark pdf-button" disabled={Boolean(inputError)} onClick={() => exportCalculationPdf(calculator, inputs, result, unitSystem)}>
+                  <button className="button button-dark pdf-button" disabled={Boolean(inputError)} onClick={() => exportCalculationPdf(calculator, inputs, result, unitSystem, !isPro && calculator.access === "free")}>
                     <ArrowDownToLine size={16} /> Export calculation PDF
                   </button>
-                  <p className="pdf-footnote"><FileText size={13} /> Includes inputs, formulas, worked steps &amp; results</p>
+                  <p className="pdf-footnote"><FileText size={13} /> {!isPro && calculator.access === "free" ? "Free report includes an ONG Formulas watermark; Pro exports are unbranded." : "Includes inputs, formulas, worked steps &amp; results"}</p>
                 </>
               )}
             </div>

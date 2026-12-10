@@ -57,6 +57,35 @@ describe("pipeline calculators", () => {
     }
   });
 
+  it("keeps the free tier at 18 tools with the selected field essentials", () => {
+    const freeIds = calculators.filter(({ access }) => access === "free").map(({ id }) => id);
+    expect(calculators).toHaveLength(56);
+    expect(freeIds).toHaveLength(18);
+    expect(freeIds).toEqual(expect.arrayContaining([
+      "pipe-capacity",
+      "hydrostatic-pressure",
+      "concrete-volume",
+      "gas-velocity",
+      "cylindrical-volume",
+      "annular-volume",
+      "liquid-flow-velocity",
+      "pipe-steel-weight",
+      "pipe-coating-area",
+      "thermal-expansion",
+      "trench-backfill-volume",
+      "pressure-conversion",
+      "welding-rod-quantity",
+      "h2s-conversion",
+      "gas-energy-conversion",
+      "gauging-plate-sizing",
+      "horizontal-tank-volume",
+      "gas-z-factor",
+    ]));
+    expect(getCalculator("casing-clearance").access).toBe("pro");
+    expect(getCalculator("pipe-buoyancy").access).toBe("pro");
+    expect(getCalculator("hoop-stress-screen").access).toBe("pro");
+  });
+
   it("rejects a pipe wall that leaves no positive inside diameter", () => {
     const calculator = getCalculator("pipe-capacity");
     expect(validateCalculatorInputs(calculator, { od: 8, wall: 4, length: 5280 })).toContain(

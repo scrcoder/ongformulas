@@ -820,7 +820,7 @@ function casingClearance(): CalculatorDefinition {
     title: "Casing & Carrier Clearance",
     category: "Civil, Construction & Crossings",
     description: "Check radial clearance remaining after a selected spacer/insulator height and tolerance allowance.",
-    access: "free",
+    access: "pro",
     fields: [
       field("carrierOd", "Carrier pipe outside diameter", "in", 12.75, 0.01, 0.01),
       field("casingId", "Casing pipe inside diameter", "in", 20, 0.01, 0.01),
