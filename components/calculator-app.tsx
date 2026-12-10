@@ -376,11 +376,16 @@ export default function CalculatorApp() {
             </button>
           ) : null}
         </div>
-        {!isPro && (
-          <button className="mobile-menu" aria-label="Toggle navigation" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
-            {mobileMenuOpen ? <X size={21} /> : <Menu size={21} />}
-          </button>
-        )}
+        <button
+          className="mobile-menu"
+          aria-label={mobileMenuOpen ? "Close calculator list" : "Open calculator list"}
+          aria-controls="calculator-sidebar"
+          aria-expanded={mobileMenuOpen}
+          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+        >
+          {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
+          <span>{mobileMenuOpen ? "Close" : "Calculators"}</span>
+        </button>
       </header>
 
       {!isPro && <section className="hero">
@@ -414,7 +419,7 @@ export default function CalculatorApp() {
       </section>}
 
       <section className="workspace" id="calculators">
-        <aside className={`sidebar ${mobileMenuOpen ? "sidebar-open" : ""}`}>
+        <aside id="calculator-sidebar" className={`sidebar ${mobileMenuOpen ? "sidebar-open" : ""}`}>
           <div className="sidebar-heading">
             <div><div className="section-kicker">TOOLBOX</div><h2>Calculators</h2></div>
             <span className="tool-count">{calculators.length.toString().padStart(2, "0")}</span>
