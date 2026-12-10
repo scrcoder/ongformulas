@@ -28,6 +28,12 @@ import {
   type CalculatorInputs,
 } from "../lib/calculators";
 import { product } from "../lib/product";
+import {
+  fromDisplayValue,
+  getUnitLabel,
+  toDisplayValue,
+  type UnitSystem,
+} from "../lib/units";
 
 type Account = { id: string; email: string | null };
 type AuthMode = "sign-in" | "sign-up";
@@ -78,6 +84,7 @@ export default function App() {
 
   const [selectedId, setSelectedId] = useState<CalculatorId>("pipe-capacity");
   const [inputs, setInputs] = useState<CalculatorInputs>(() => getInitialInputs(calculators[0]));
+  const [unitSystem, setUnitSystem] = useState<UnitSystem>("us");
   const [account, setAccount] = useState<Account | null>(null);
   const [isPro, setIsPro] = useState(false);
   const [subscriptionStatus, setSubscriptionStatus] = useState("free");
@@ -199,14 +206,14 @@ export default function App() {
     const inputsHtml = calculator.fields
       .map(
         (item) =>
-          `<tr><td>${htmlEscape(item.label)}</td><td>${inputs[item.id].toLocaleString("en-US")} ${htmlEscape(item.unit)}</td></tr>`,
+          `<tr><td>${htmlEscape(item.label)}</td><td>${toDisplayValue(inputs[item.id], item.unit, unitSystem).toLocaleString("en-US")} ${htmlEscape(getUnitLabel(item.unit, unitSystem))}</td></tr>`,
       )
       .join("");
     const stepsHtml = result.steps.map((step) => `<li>${htmlEscape(step)}</li>`).join("");
     const outputsHtml = result.outputs
       .map(
         (output) =>
-          `<tr><td>${htmlEscape(output.label)}</td><td><strong>${htmlEscape(formatOutput(output.value))} ${htmlEscape(output.unit)}</strong></td></tr>`,
+          `<tr><td>${htmlEscape(output.label)}</td><td><strong>${htmlEscape(formatOutput(toDisplayValue(output.value, output.unit, unitSystem)))} ${htmlEscape(getUnitLabel(output.unit, unitSystem))}</strong></td></tr>`,
       )
       .join("");
     const html = `
@@ -220,12 +227,12 @@ export default function App() {
         table{width:100%;border-collapse:collapse;font-size:12px}
         td{padding:9px 5px;border-bottom:1px solid #e6ebe7}
         td:last-child{text-align:right;font-family:monospace}
-        .equation{background:#f4f7ef;border-left:3px solid #91bd66;padding:13px;font-family:monospace}
+        .equation{box-sizing:border-box;max-width:100%;background:#f4f7ef;border-left:3px solid #91bd66;padding:13px;font-family:monospace;white-space:normal;overflow-wrap:anywhere;word-break:break-word}
         li{padding:5px 0;font-family:monospace;font-size:11px}
         footer{margin-top:30px;color:#7e8d83;font-size:9px}
       </style></head><body>
         <header><small>ONG FORMULAS / FIELD CALCULATION</small><h1>${htmlEscape(calculator.title)}</h1></header>
-        <p>Generated ${htmlEscape(new Date().toLocaleString())}</p>
+        <p>Generated ${htmlEscape(new Date().toLocaleString())}${unitSystem === "metric" ? " · Inputs/results in metric; formula and worked steps use US customary base values." : ""}</p>
         <h2>INPUTS</h2><table>${inputsHtml}</table>
         <h2>FORMULA</h2><div class="equation">${htmlEscape(result.equation)}</div>
         <h2>WORKED CALCULATION</h2><ol>${stepsHtml}</ol>
@@ -249,8 +256,8 @@ export default function App() {
     }
   };
 
-  const setFieldValue = (id: string, value: string) => {
-    const parsed = Number(value);
+  const setFieldValue = (id: string, unit: string, value: string) => {
+    const parsed = fromDisplayValue(Number(value), unit, unitSystem);
     setInputs((previous) => ({ ...previous, [id]: Number.isFinite(parsed) ? parsed : 0 }));
   };
 
@@ -325,6 +332,28 @@ export default function App() {
           </View>
         </View>
 
+        <View style={styles.unitToggle}>
+          <Text style={styles.unitToggleLabel}>DISPLAY UNITS</Text>
+          <View style={styles.unitToggleButtons}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityState={{ selected: unitSystem === "us" }}
+              style={[styles.unitToggleButton, unitSystem === "us" && styles.unitToggleButtonActive]}
+              onPress={() => setUnitSystem("us")}
+            >
+              <Text style={[styles.unitToggleButtonText, unitSystem === "us" && styles.unitToggleButtonTextActive]}>US</Text>
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityState={{ selected: unitSystem === "metric" }}
+              style={[styles.unitToggleButton, unitSystem === "metric" && styles.unitToggleButtonActive]}
+              onPress={() => setUnitSystem("metric")}
+            >
+              <Text style={[styles.unitToggleButtonText, unitSystem === "metric" && styles.unitToggleButtonTextActive]}>Metric/SI</Text>
+            </Pressable>
+          </View>
+        </View>
+
         <View style={styles.panel}>
           <View style={styles.panelHeading}>
             <View><Text style={styles.panelEyebrow}>YOUR INPUTS</Text><Text style={styles.panelTitle}>{isLocked ? "Pro tool" : "Enter your values"}</Text></View>
@@ -353,17 +382,17 @@ export default function App() {
                   <Text style={styles.inputLabel}>{item.label}</Text>
                   <View style={styles.inputShell}>
                     <TextInput
-                      accessibilityLabel={`${item.label}, ${item.unit}`}
+                      accessibilityLabel={`${item.label}, ${getUnitLabel(item.unit, unitSystem)}`}
                       keyboardType="decimal-pad"
-                      value={String(inputs[item.id] ?? item.defaultValue)}
-                      onChangeText={(text) => setFieldValue(item.id, text)}
+                      value={String(toDisplayValue(inputs[item.id] ?? item.defaultValue, item.unit, unitSystem))}
+                      onChangeText={(text) => setFieldValue(item.id, item.unit, text)}
                       style={styles.numberInput}
                     />
-                    <Text style={styles.inputUnit}>{item.unit}</Text>
+                    <Text style={styles.inputUnit}>{getUnitLabel(item.unit, unitSystem)}</Text>
                   </View>
                 </View>
               ))}
-              <Text style={styles.unitsHint}>All values use US customary units unless labeled otherwise.</Text>
+              <Text style={styles.unitsHint}>{unitSystem === "metric" ? "Values display in metric units; calculations retain US customary base units." : "All values use US customary units unless labeled otherwise."}</Text>
             </>
           )}
         </View>
@@ -382,7 +411,7 @@ export default function App() {
               {result.outputs.map((output, index) => (
                 <View key={`${output.label}-${index}`} style={styles.resultRow}>
                   <Text style={styles.resultLabel}>{output.label}</Text>
-                  <Text style={[styles.resultValue, index === 0 && styles.resultValuePrimary]}>{formatOutput(output.value)} <Text style={styles.resultUnit}>{output.unit}</Text></Text>
+                  <Text style={[styles.resultValue, index === 0 && styles.resultValuePrimary]}>{formatOutput(toDisplayValue(output.value, output.unit, unitSystem))} <Text style={styles.resultUnit}>{getUnitLabel(output.unit, unitSystem)}</Text></Text>
                 </View>
               ))}
               <Pressable style={[styles.exportButton, busy && styles.buttonDisabled]} disabled={busy || Boolean(inputError)} onPress={() => void exportPdf()}>
@@ -415,6 +444,7 @@ export default function App() {
             ))
           )}
           {result.note && <Text style={styles.formulaNote}>{result.note}</Text>}
+          {unitSystem === "metric" && <Text style={styles.unitsHint}>Equation and worked steps use US customary base units.</Text>}
         </View>
 
         {account && !isPro && subscriptionStatus !== "free" ? (
@@ -541,6 +571,13 @@ const styles = StyleSheet.create({
   calcCategory: { color: "#8C9A91", fontSize: 8, letterSpacing: 0.7 },
   calcTitle: { color: colors.ink, fontSize: 17, fontWeight: "700", letterSpacing: -0.4, marginTop: 3 },
   calcDescription: { color: "#87938D", fontSize: 9, lineHeight: 14, marginTop: 3 },
+  unitToggle: { marginHorizontal: 16, marginTop: 4, padding: 11, borderWidth: 1, borderColor: colors.line, borderRadius: 6, backgroundColor: colors.white, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  unitToggleLabel: { color: "#829087", fontSize: 8, letterSpacing: 0.8, fontWeight: "700" },
+  unitToggleButtons: { flexDirection: "row", gap: 5 },
+  unitToggleButton: { minHeight: 32, paddingHorizontal: 11, borderWidth: 1, borderColor: colors.line, borderRadius: 5, justifyContent: "center" },
+  unitToggleButtonActive: { backgroundColor: colors.dark, borderColor: colors.dark },
+  unitToggleButtonText: { color: colors.ink, fontSize: 10, fontWeight: "600" },
+  unitToggleButtonTextActive: { color: colors.white },
   panel: { backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line, borderRadius: 8, marginHorizontal: 16, marginTop: 10, padding: 16 },
   panelHeading: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 13 },
   panelEyebrow: { color: "#96A29B", fontSize: 8, letterSpacing: 1 },

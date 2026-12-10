@@ -409,4 +409,61 @@ describe("pipeline calculators", () => {
       }),
     ).toContain("fill pressure must exceed");
   });
+
+  it("calculates compression, Z-factor, and code pressure screening outputs", () => {
+    const staging = getCalculator("compression-staging").calculate(
+      getInitialInputs(getCalculator("compression-staging")),
+    );
+    expect(staging.outputs[1].value).toBe(2);
+    expect(staging.outputs[5].value).toBe(1);
+
+    const compressor = getCalculator("compressor-horsepower").calculate(
+      getInitialInputs(getCalculator("compressor-horsepower")),
+    );
+    expect(compressor.outputs[0].value).toBeGreaterThan(0);
+    expect(compressor.outputs[3].value).toBeGreaterThan(compressor.outputs[2].value);
+
+    const zFactor = getCalculator("gas-z-factor").calculate(
+      getInitialInputs(getCalculator("gas-z-factor")),
+    );
+    expect(zFactor.outputs[0].value).toBeGreaterThan(0.5);
+    expect(zFactor.outputs[0].value).toBeLessThan(1.5);
+
+    const maop = getCalculator("gas-maop-screen").calculate({
+      smys: 52000,
+      od: 12.75,
+      wall: 0.375,
+      designFactor: 0.72,
+      jointFactor: 1,
+      temperatureFactor: 1,
+    });
+    expect(maop.outputs[0].value).toBeCloseTo((2 * 52000 * 0.375 / 12.75) * 0.72, 8);
+    expect(maop.note).toContain("not a code-compliant MAOP");
+  });
+
+  it("calculates construction quantities and rejects invalid advanced geometry", () => {
+    const hdd = getCalculator("hdd-pullback").calculate({
+      boreDiameter: 24,
+      pipeDiameter: 16,
+      length: 1000,
+      excess: 20,
+      pipeWeight: 100,
+      dragFactor: 0.25,
+    });
+    expect(hdd.outputs[1].value).toBeGreaterThan(hdd.outputs[0].value);
+    expect(hdd.outputs[2].value).toBe(25000);
+
+    expect(
+      validateCalculatorInputs(getCalculator("orifice-gas-meter"), {
+        ...getInitialInputs(getCalculator("orifice-gas-meter")),
+        orifice: 5,
+      }),
+    ).toContain("smaller than the meter tube");
+    expect(
+      validateCalculatorInputs(getCalculator("corrosion-b31g-screen"), {
+        ...getInitialInputs(getCalculator("corrosion-b31g-screen")),
+        depth: 0.5,
+      }),
+    ).toContain("less than the nominal wall");
+  });
 });

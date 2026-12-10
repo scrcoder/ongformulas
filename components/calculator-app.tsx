@@ -34,6 +34,13 @@ import {
   type CalculatorResult,
 } from "@/lib/calculators";
 import { product, type BillingPlan } from "@/lib/product";
+import {
+  fromDisplayValue,
+  getUnitLabel,
+  toDisplayDelta,
+  toDisplayValue,
+  type UnitSystem,
+} from "@/lib/units";
 import { createSupabaseBrowserClient, hasSupabasePublicConfig } from "@/lib/supabase/browser";
 
 type AuthMode = "sign-in" | "sign-up";
@@ -83,6 +90,7 @@ function exportCalculationPdf(
   calculator: CalculatorDefinition,
   inputs: CalculatorInputs,
   result: CalculatorResult,
+  unitSystem: UnitSystem,
 ) {
   const pdf = new jsPDF({ unit: "mm", format: "a4" });
   const pageWidth = pdf.internal.pageSize.getWidth();
@@ -115,10 +123,13 @@ function exportCalculationPdf(
   y = 59;
 
   addText(`Generated ${new Date().toLocaleString()}`, 9, [105, 121, 127]);
+  if (unitSystem === "metric") {
+    addText("Inputs and results are in metric units. Formula and worked steps use US customary base values.", 8, [105, 121, 127]);
+  }
   addText("INPUTS", 10, [16, 32, 38], true);
   calculator.fields.forEach((field) => {
     addText(
-      `${field.label}: ${formatInput(inputs[field.id])} ${field.unit}`,
+      `${field.label}: ${formatInput(toDisplayValue(inputs[field.id], field.unit, unitSystem))} ${getUnitLabel(field.unit, unitSystem)}`,
       10,
       [48, 62, 67],
     );
@@ -133,7 +144,7 @@ function exportCalculationPdf(
   addText("RESULTS", 10, [16, 32, 38], true);
   result.outputs.forEach((output) => {
     addText(
-      `${output.label}: ${formatOutput(output.value)} ${output.unit}`,
+      `${output.label}: ${formatOutput(toDisplayValue(output.value, output.unit, unitSystem))} ${getUnitLabel(output.unit, unitSystem)}`,
       11,
       [16, 32, 38],
       true,
@@ -169,6 +180,7 @@ export default function CalculatorApp() {
   const [busy, setBusy] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [search, setSearch] = useState("");
+  const [unitSystem, setUnitSystem] = useState<UnitSystem>("us");
 
   const toggleTheme = () => {
     const nextTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
@@ -249,9 +261,10 @@ export default function CalculatorApp() {
     document.getElementById("pricing")?.scrollIntoView({ behavior: "smooth" });
   };
 
-  const updateInput = (id: string, value: string) => {
+  const updateInput = (id: string, unit: string, value: string) => {
     const parsed = Number(value);
-    setInputs((previous) => ({ ...previous, [id]: Number.isFinite(parsed) ? parsed : 0 }));
+    const baseValue = fromDisplayValue(parsed, unit, unitSystem);
+    setInputs((previous) => ({ ...previous, [id]: Number.isFinite(baseValue) ? baseValue : 0 }));
   };
 
   const openAuth = (mode: AuthMode = "sign-in") => {
@@ -459,10 +472,30 @@ export default function CalculatorApp() {
         </aside>
 
         <section className="calculator-main">
+          <label className="mobile-calculator-picker">
+            <span>Choose calculator</span>
+            <select
+              aria-label="Choose calculator"
+              value={selectedId}
+              onChange={(event) => {
+                const item = calculators.find((calculatorOption) => calculatorOption.id === event.target.value);
+                if (item) selectCalculator(item);
+              }}
+            >
+              {calculators.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.title}{item.access === "pro" ? " (Pro)" : " (Free)"}
+                </option>
+              ))}
+            </select>
+          </label>
           <div className="workspace-topline">
             <div className="breadcrumbs"><span>TOOLBOX</span><span className="crumb-slash">/</span><span>{calculator.category.toUpperCase()}</span></div>
             <div className="workspace-badges">
-              <span className="unit-badge"><span /> US customary</span>
+              <div className="unit-system-toggle" role="group" aria-label="Measurement units">
+                <button type="button" aria-pressed={unitSystem === "us"} onClick={() => setUnitSystem("us")}>US</button>
+                <button type="button" aria-pressed={unitSystem === "metric"} onClick={() => setUnitSystem("metric")}>Metric/SI</button>
+              </div>
               <span className={`access-badge ${calculator.access === "pro" ? "access-pro" : ""}`}>{calculator.access === "pro" ? <><Sparkles size={12} /> PRO TOOL</> : <><Check size={12} /> FREE TOOL</>}</span>
             </div>
           </div>
@@ -498,17 +531,17 @@ export default function CalculatorApp() {
                           <input
                             type="number"
                             inputMode="decimal"
-                            min={item.min}
-                            step={item.step}
-                            value={inputs[item.id] ?? item.defaultValue}
-                            onChange={(event) => updateInput(item.id, event.target.value)}
+                            min={toDisplayValue(item.min, item.unit, unitSystem)}
+                            step={toDisplayDelta(item.step, item.unit, unitSystem)}
+                            value={toDisplayValue(inputs[item.id] ?? item.defaultValue, item.unit, unitSystem)}
+                            onChange={(event) => updateInput(item.id, item.unit, event.target.value)}
                           />
-                          <span className="field-unit">{item.unit}</span>
+                          <span className="field-unit">{getUnitLabel(item.unit, unitSystem)}</span>
                         </span>
                       </label>
                     ))}
                   </div>
-                  <div className="input-footnote"><span className="info-small">i</span> All values use US customary units unless labeled otherwise.</div>
+                  <div className="input-footnote"><span className="info-small">i</span> {unitSystem === "metric" ? "Values display in metric units; calculations retain US customary base units." : "All values use US customary units unless labeled otherwise."}</div>
                 </>
               )}
             </div>
@@ -532,12 +565,12 @@ export default function CalculatorApp() {
                       {result.outputs.map((item, index) => (
                         <div className={`result-row ${index === 0 ? "result-row-primary" : ""}`} key={`${item.label}-${index}`}>
                           <span>{item.label}</span>
-                          <strong>{formatOutput(item.value)} <small>{item.unit}</small></strong>
+                          <strong>{formatOutput(toDisplayValue(item.value, item.unit, unitSystem))} <small>{getUnitLabel(item.unit, unitSystem)}</small></strong>
                         </div>
                       ))}
                     </div>
                   )}
-                  <button className="button button-dark pdf-button" disabled={Boolean(inputError)} onClick={() => exportCalculationPdf(calculator, inputs, result)}>
+                  <button className="button button-dark pdf-button" disabled={Boolean(inputError)} onClick={() => exportCalculationPdf(calculator, inputs, result, unitSystem)}>
                     <ArrowDownToLine size={16} /> Export calculation PDF
                   </button>
                   <p className="pdf-footnote"><FileText size={13} /> Includes inputs, formulas, worked steps &amp; results</p>
@@ -564,6 +597,7 @@ export default function CalculatorApp() {
               </div>
             )}
             {result.note && <div className="formula-note"><CircleHelp size={15} /><p>{result.note}</p></div>}
+            {unitSystem === "metric" && <div className="unit-system-note">Equation and worked steps use US customary base units.</div>}
           </section>
 
           <div className="disclaimer"><ShieldCheck size={15} /><span>For planning and reference only. Verify results against project specifications, operating conditions, applicable codes, and qualified engineering review.</span></div>
@@ -577,9 +611,9 @@ export default function CalculatorApp() {
           <p>Choose the Pro access that works for you.</p>
           <div className="pricing-rule" />
           <div className="pricing-features">
-            <span><Check size={15} /> Gas, liquid flow &amp; pressure-loss tools</span>
+            <span><Check size={15} /> Compression, gas processing &amp; flow-assurance tools</span>
             <span><Check size={15} /> Pig tracking, run-time &amp; trap sizing</span>
-            <span><Check size={15} /> Pipe material, coating &amp; design estimates</span>
+            <span><Check size={15} /> Pipeline integrity, construction &amp; design screens</span>
             <span><Check size={15} /> Formula breakdowns &amp; PDF exports</span>
           </div>
           {isPro && subscriptionPlan === "lifetime" ? (

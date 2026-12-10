@@ -454,12 +454,29 @@ html[data-theme="dark"] .calc-list { scrollbar-color: #52645a transparent; }
 .pro-workspace .topbar-actions { margin-left: auto; }
 .pro-workspace .mobile-menu { display: none; }
 .pro-workspace .workspace { min-height: calc(100vh - 74px); }
+.mobile-calculator-picker { display: none; }
+.unit-system-toggle { display: inline-flex; height: 24px; overflow: hidden; border: 1px solid var(--line); border-radius: 4px; background: var(--white); }
+.unit-system-toggle button { border: 0; padding: 0 8px; background: transparent; color: var(--ink-soft); font: 9px var(--sans); }
+.unit-system-toggle button[aria-pressed="true"] { background: var(--dark); color: var(--white); }
+.unit-system-note { margin-top: 10px; color: var(--muted); font-size: 11px; }
 @media (max-width: 600px) {
   .mobile-menu { display: flex; align-items: center; gap: 6px; padding: 5px 8px; border: 1px solid var(--line); border-radius: 6px; font-size: 11px; font-weight: 600; }
   .pro-workspace .mobile-menu { display: flex; }
+  .mobile-calculator-picker { display: grid; gap: 7px; margin-bottom: 16px; }
+  .mobile-calculator-picker span { color: var(--ink-soft); font-size: 12px; font-weight: 700; }
+  .mobile-calculator-picker select { width: 100%; min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 6px; background: #fff; color: var(--ink); font: 14px var(--sans); }
+  .workspace-topline { flex-wrap: wrap; }
+  .workspace-badges { flex-wrap: wrap; }
+  .unit-system-toggle button { padding: 0 7px; font-size: 8px; }
+  .unit-system-note { font-size: 10px; }
   .pro-workspace .topbar-actions .button-outline { display: inline-flex; }
   .pro-workspace .workspace { min-height: calc(100vh - 65px); }
 }
+html[data-theme="dark"] .mobile-calculator-picker select { background: #142021; color: #e7efeb; border-color: #354541; }
+html[data-theme="dark"] .unit-system-toggle { background: #142021; border-color: #354541; }
+html[data-theme="dark"] .unit-system-toggle button { color: #c1ccc5; }
+html[data-theme="dark"] .unit-system-toggle button[aria-pressed="true"] { background: var(--lime); color: var(--dark); }
+html[data-theme="dark"] .unit-system-note { color: #9ba9a3; }
 @media (max-width: 380px) {
   .brand-light { display: none; }
 }
