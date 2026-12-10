@@ -256,7 +256,17 @@ html[data-theme="dark"] .lifetime-access { color: #c4dda9; background: #273424; 
 }
 
 /* Keep the calculator navigation compact while allowing the full library to be browsed. */
-.workspace { align-items: start; min-height: 0; }
+.workspace {
+  --sidebar-width: 320px;
+  align-items: start;
+  min-height: 0;
+  grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+}
+.calculator-main {
+  position: relative;
+  left: -160px;
+  justify-self: center;
+}
 .sidebar {
   position: sticky;
   top: 12px;
@@ -266,14 +276,18 @@ html[data-theme="dark"] .lifetime-access { color: #c4dda9; background: #273424; 
   scrollbar-gutter: stable;
 }
 .calc-list {
+  grid-template-columns: minmax(0, 1fr);
   min-height: 120px;
   max-height: min(56vh, 560px);
   overflow-y: auto;
+  overflow-x: hidden;
   overscroll-behavior: contain;
   padding-right: 3px;
   scrollbar-width: thin;
   scrollbar-color: #aab8ac transparent;
 }
+.calc-nav-item { min-width: 0; max-width: 100%; }
+.calc-nav-text { flex: 1 1 0; }
 .calc-list::-webkit-scrollbar,
 .sidebar::-webkit-scrollbar { width: 7px; }
 .calc-list::-webkit-scrollbar-thumb,
@@ -284,67 +298,74 @@ html[data-theme="dark"] .lifetime-access { color: #c4dda9; background: #273424; 
 /* Strengthen contrast and type sizing for labels that were too faint at field-use scale. */
 .brand-light { color: #52615b; }
 .topnav a,
-.account-email { color: #43514b; }
-.section-kicker { color: #58665f; }
+.account-email { color: #344239; font-size: 13px; }
+.section-kicker { color: #34433a; font-size: 10px; }
 .tool-count { color: #46564d; }
-.search-box input { font-size: 12px; }
-.search-box input::placeholder { color: #66736c; }
+.search-box input { font-size: 14px; }
+.search-box input::placeholder { color: #4a574f; }
 .search-shortcut { color: #58665f; }
-.calc-nav-item { min-height: 54px; }
-.calc-nav-text strong { color: #17241e; font-size: 12px; font-weight: 650; }
-.calc-nav-text small { color: #526158; font-size: 10px; }
+.calc-nav-item { min-height: 58px; }
+.calc-nav-text strong { color: #111d16; font-size: 14px; font-weight: 650; }
+.calc-nav-text small { color: #3e4d43; font-size: 12px; }
 .lock-icon { color: #526158; }
-.sidebar-pro-card p { color: #4d5b50; font-size: 11px; }
-.sidebar-pro-link { color: #3f6428; font-size: 11px; }
+.sidebar-pro-card p { color: #35443a; font-size: 12px; }
+.sidebar-pro-link { color: #31541a; font-size: 12px; }
 .sidebar-foot { color: #59665f; }
-.breadcrumbs { color: #59665f; }
-.calculator-heading p { color: #4d5a54; font-size: 12px; }
+.breadcrumbs { color: #3e4b43; font-size: 10px; }
+.calculator-heading p { color: #35443a; font-size: 14px; }
 .unit-badge { color: #46544c; }
-.preview-banner { color: #3f5732; font-size: 11px; }
-.notice-banner { font-size: 11px; }
-.input-count { color: #536159; font-size: 9px; }
-.field-label { color: #3f4c45; font-size: 11px; }
-.field-input-wrap input { color: #18251f; font-size: 13px; }
-.field-unit { color: #46544d; font-size: 10px; }
-.input-footnote { color: #536158; font-size: 10px; }
-.result-live { color: #44652d; font-size: 9px; }
-.result-row { color: #435149; font-size: 11px; }
-.result-row strong { color: #22342a; font-size: 12px; }
-.result-row strong small { color: #4d5b53; font-size: 10px; }
+.preview-banner { color: #304720; font-size: 13px; }
+.notice-banner { font-size: 13px; }
+.input-count { color: #35443a; font-size: 10px; }
+.field-label { color: #2e3b32; font-size: 13px; }
+.field-input-wrap input { color: #111d16; font-size: 15px; }
+.field-unit { color: #344239; font-size: 12px; }
+.input-footnote { color: #3d4b42; font-size: 12px; }
+.result-live { color: #36531f; font-size: 10px; }
+.result-row { color: #344239; font-size: 13px; }
+.result-row strong { color: #18261d; font-size: 14px; }
+.result-row strong small { color: #3d4b42; font-size: 12px; }
 .result-row-primary span { color: #30483a; }
 .result-row-primary strong { color: #285d38; }
-.pdf-footnote { color: #536158; font-size: 10px; }
-.locked-kicker { color: #786026; font-size: 9px; }
-.locked-panel p { color: #4d5a53; font-size: 11px; }
-.locked-signin { color: #46632f; font-size: 11px; }
+.pdf-footnote { color: #3e4c43; font-size: 12px; }
+.locked-kicker { color: #5e491c; font-size: 10px; }
+.locked-panel p { color: #35443a; font-size: 13px; }
+.locked-signin { color: #344f20; font-size: 13px; }
 .result-locked { color: #56645c; }
-.result-locked p { font-size: 11px; }
-.equation-label { color: #4f5d55; font-size: 9px; }
-.equation-block p { color: #263d2e; font-size: 12px; }
-.worked-step span { color: #58665e; font-size: 10px; }
-.worked-step p { color: #34443b; font-size: 11px; line-height: 1.65; }
-.formula-note { color: #3f5043; }
-.formula-note p { font-size: 11px; line-height: 1.65; }
-.source-row { color: #56645c; font-size: 9px; }
-.source-row span:last-child { color: #355b3d; }
-.disclaimer { color: #536158; font-size: 10px; }
-.pricing-copy p { color: #4e5e52; font-size: 12px; }
+.result-locked p { font-size: 13px; }
+.equation-label { color: #3c4a41; font-size: 10px; }
+.equation-block p { color: #1c3323; font-size: 14px; }
+.worked-step span { color: #46544b; font-size: 11px; }
+.worked-step p { color: #2c3c32; font-size: 13px; line-height: 1.7; }
+.formula-note { color: #2c3f31; }
+.formula-note p { font-size: 13px; line-height: 1.7; }
+.source-row { color: #3d4b42; font-size: 10px; }
+.source-row span:last-child { color: #2d5034; }
+.disclaimer { color: #3c4a41; font-size: 12px; }
+.pricing-copy p { color: #3b4b40; font-size: 14px; }
 .pricing-plan { color: #46544b; }
 .pricing-card > p,
-.pricing-option > p { color: #4b5950; font-size: 10px; }
-.pricing-features span { color: #3d4d43; font-size: 11px; }
-.pricing-secure { color: #536158; font-size: 10px; }
-.footer { color: #536158; font-size: 10px; }
-.auth-modal > p { color: #4d5a53; font-size: 12px; }
-.auth-form label { color: #3f4c45; font-size: 11px; }
-.auth-form input { color: #18251f; font-size: 13px; }
-.auth-switch { color: #536158; font-size: 11px; }
-.auth-switch button { font-size: 11px; }
-.auth-security { color: #536158; font-size: 10px; }
-.pricing-option .button { font-size: 10px; }
-.pricing-option .pricing-price span { font-size: 10px; }
-.pricing-manage-link { color: #3f5b2c; font-size: 11px; }
-.lifetime-access { font-size: 11px; }
+.pricing-option > p { color: #38483e; font-size: 12px; }
+.pricing-features span { color: #2f4035; font-size: 13px; }
+.pricing-secure { color: #3e4c43; font-size: 12px; }
+.footer { color: #3c4a41; font-size: 12px; }
+.auth-modal > p { color: #35443a; font-size: 14px; }
+.auth-form label { color: #2e3b32; font-size: 13px; }
+.auth-form input { color: #111d16; font-size: 15px; }
+.auth-switch { color: #3d4b42; font-size: 13px; }
+.auth-switch button { font-size: 13px; }
+.auth-security { color: #3d4b42; font-size: 12px; }
+.pricing-option .button { font-size: 12px; }
+.pricing-option .pricing-price span { font-size: 11px; }
+.pricing-manage-link { color: #304a20; font-size: 13px; }
+.lifetime-access { font-size: 13px; }
+.button { font-size: 13px; }
+.hero-copy > p { font-size: 15px; }
+.hero-trust { font-size: 11px; }
+.text-link { font-size: 13px; }
+.signal-strip { font-size: 10px; }
+.topbar-actions .button { font-size: 12px; }
+.pricing-option .pricing-price span { color: #344239; }
 
 button:focus-visible,
 a:focus-visible,
@@ -400,12 +421,14 @@ html[data-theme="dark"] .pricing-manage-link { color: #c1ccc5; }
 html[data-theme="dark"] .calc-nav-text strong,
 html[data-theme="dark"] .field-input-wrap input,
 html[data-theme="dark"] .auth-form input { color: #edf3ef; }
+html[data-theme="dark"] .pricing-option .pricing-price span { color: #c1ccc5; }
 html[data-theme="dark"] .calc-list::-webkit-scrollbar-thumb,
 html[data-theme="dark"] .sidebar::-webkit-scrollbar-thumb { background: #52645a; }
 html[data-theme="dark"] .calc-list { scrollbar-color: #52645a transparent; }
 
 @media (max-width: 1050px) {
-  .workspace { grid-template-columns: 232px minmax(0, 1fr); }
+  .workspace { --sidebar-width: 236px; }
+  .calculator-main { left: 0; justify-self: stretch; }
 }
 @media (max-width: 600px) {
   .sidebar {
@@ -414,10 +437,24 @@ html[data-theme="dark"] .calc-list { scrollbar-color: #52645a transparent; }
     max-height: none;
     overflow: visible;
   }
+  .calculator-main { position: static; }
   .calc-list { max-height: 44vh; }
-  .calc-nav-text strong { font-size: 13px; }
-  .calc-nav-text small { font-size: 11px; }
-  .field-label { min-height: 0; font-size: 10px; }
-  .field-input-wrap input { font-size: 12px; }
-  .field-unit { font-size: 9px; }
+  .calc-nav-text strong { font-size: 15px; }
+  .calc-nav-text small { font-size: 13px; }
+  .fields-grid { grid-template-columns: 1fr; }
+  .field-label { min-height: 0; font-size: 13px; }
+  .field-input-wrap input { font-size: 15px; }
+  .field-unit { font-size: 12px; }
+  .calculator-heading p { font-size: 13px; }
+  .equation-block p { font-size: 13px; }
+  .worked-step p,
+  .formula-note p { font-size: 12px; }
+}
+
+.pro-workspace .topbar-actions { margin-left: auto; }
+.pro-workspace .mobile-menu { display: none; }
+.pro-workspace .workspace { min-height: calc(100vh - 74px); }
+@media (max-width: 600px) {
+  .pro-workspace .topbar-actions .button-outline { display: inline-flex; }
+  .pro-workspace .workspace { min-height: calc(100vh - 65px); }
 }

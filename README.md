@@ -52,7 +52,7 @@ The four supplied workbooks contain additional lookup tables, broken/external re
 
 Formula references: [Darcy-Weisbach major loss](https://www.engineeringtoolbox.com/darcy-weisbach-equation-d_646.html) and [linear thermal expansion](https://www.engineeringtoolbox.com/linear-thermal-expansion-d_1379.html). The implementation and engineering references are estimates, not a substitute for governing codes or project specifications.
 
-The initial product configuration is in `lib/product.ts`: the tools listed above are the free/Pro split, with **$15/month** recurring or **$75** one-time for lifetime access. The Stripe Price IDs configured in Supabase are authoritative for checkout.
+The initial product configuration is in `lib/product.ts`: the tools listed above are the free/Pro split, with **$8/month** recurring or **$35** one-time for lifetime access. The Stripe Price IDs configured in Supabase are authoritative for checkout.
 
 ## Local setup
 
@@ -81,7 +81,7 @@ Subscriptions are purchased and managed on the website through Stripe; the mobil
 
 ### Stripe
 
-Create a recurring subscription Price for $15/month and a one-time Price for $75 in Stripe. Install and link the Supabase CLI to your project, then deploy the backend functions:
+Create a recurring subscription Price for $8/month and a one-time Price for $35 in Stripe. Install and link the Supabase CLI to your project, then deploy the backend functions:
 
 ```sh
 supabase login

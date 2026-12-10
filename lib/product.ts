@@ -1,8 +1,8 @@
 export const product = {
   name: "ONG Formulas",
-  monthlyDisplayPrice: "$15",
+  monthlyDisplayPrice: "$8",
   monthlyBillingPeriod: "month",
-  lifetimeDisplayPrice: "$75",
+  lifetimeDisplayPrice: "$35",
   lifetimeBillingPeriod: "one-time",
   supportEmail: "support@ongformulas.com",
 } as const;
