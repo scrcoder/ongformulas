@@ -139,7 +139,7 @@ export const calculators: CalculatorDefinition[] = [
           `Cubic feet = ${fmt(gallons, 2)} ÷ 7.48052 = ${fmt(cubicFeet, 2)} ft³`,
           `Capacity per mile = ${fmt(gallonsPerFoot, 4)} × 5,280 = ${fmt(gallonsPerMile, 2)} gal/mi (${fmt(gallonsPerMile / 42, 2)} bbl/mi)`,
         ],
-        note: "The 0.0408 factor is the workbook's gallons-per-foot conversion for inside diameter in inches.",
+        note: "The 0.0408 factor converts inside diameter in inches to gallons per foot.",
       };
     },
   },
@@ -163,7 +163,7 @@ export const calculators: CalculatorDefinition[] = [
           `Gauge pressure = ${fmt(depth, 1)} ft × 0.433 psi/ft = ${fmt(gauge, 2)} psig`,
           `Absolute pressure = ${fmt(gauge, 2)} + 14.7 = ${fmt(absolute, 2)} psia`,
         ],
-        note: "Uses the source workbook's freshwater gradient of 0.433 psi per foot and 14.7 psi atmospheric pressure.",
+        note: "Uses a freshwater gradient of 0.433 psi per foot and atmospheric pressure of 14.7 psi.",
       };
     },
   },
@@ -193,7 +193,7 @@ export const calculators: CalculatorDefinition[] = [
           `Volume = ${fmt(length, 2)} × ${fmt(width, 2)} × ${fmt(thicknessFeet, 4)} = ${fmt(cubicFeet, 3)} ft³`,
           `Cubic yards = ${fmt(cubicFeet, 3)} ÷ 27 = ${fmt(cubicYards, 3)} yd³`,
         ],
-        note: "For rectangular pours only. The source workbook also includes a separate cylindrical-volume equation.",
+        note: "For rectangular pours only.",
       };
     },
   },
@@ -201,7 +201,7 @@ export const calculators: CalculatorDefinition[] = [
     id: "gas-velocity",
     title: "Gas velocity",
     category: "Gas flow",
-    description: "Estimate gas velocity in a pipe using the source workbook's pressure and temperature correction.",
+    description: "Estimate gas velocity in a pipe with pressure and temperature corrections.",
     access: "pro",
     fields: [
       field("flow", "Gas flow rate", "MCFD", 85000, 100),
@@ -231,7 +231,7 @@ export const calculators: CalculatorDefinition[] = [
           `Velocity = ${fmt(numerator, 2)} ÷ ${fmt(denominator, 2)} = ${fmt(feetPerSecond, 3)} ft/s`,
           `Miles per hour = ${fmt(feetPerSecond, 3)} × 3600 ÷ 5280 = ${fmt(milesPerHour, 3)} mph`,
         ],
-        note: "The equation and unit conventions follow the “Gas Velocity” tab in Handy Formulas.",
+        note: "Uses absolute pressure (line pressure plus barometric pressure) and converts temperature from Fahrenheit to Rankine.",
       };
     },
   },
@@ -320,7 +320,7 @@ export const calculators: CalculatorDefinition[] = [
     id: "pig-trap-dimensions",
     title: "Pig trap dimensions",
     category: "Pigging",
-    description: "Calculate the source workbook's min/max dimension ranges from barrel and smart-pig sizes.",
+    description: "Calculate min/max dimension ranges from barrel and smart-pig sizes.",
     access: "pro",
     fields: [
       field("nominal", "Nominal barrel diameter (x)", "in", 12, 0.1),
@@ -347,7 +347,7 @@ export const calculators: CalculatorDefinition[] = [
           `c range = 0.5y … 1.5y = ${fmt(0.5 * y, 2)} … ${fmt(1.5 * y, 2)} in`,
           `d range = z + y … z + 3y = ${fmt(z + y, 2)} … ${fmt(z + 3 * y, 2)} in`,
         ],
-        note: "Dimension letters and range equations follow the Pig Trap Calculator workbook. Verify the trap drawing and project requirements before fabrication.",
+        note: "Verify the trap drawing and project requirements before fabrication.",
       };
     },
   },
@@ -722,7 +722,7 @@ export const calculators: CalculatorDefinition[] = [
           `Volume flowed = (${fmt(flowRate, 2)} ÷ 24) × ${fmt(elapsedHours, 3)} = ${fmt(volume, 3)} MCF`,
           `Target time = ${fmt(targetVolume, 2)} ÷ (${fmt(flowRate, 2)} ÷ 24) = ${fmt(targetTime, 3)} h`,
         ],
-        note: "Assumes a constant flow rate. The workbook expresses the daily rate in MCFD and does not model changing pressure or flow.",
+        note: "Assumes a constant flow rate. The daily rate is expressed in MCFD and does not model changing pressure or flow.",
       };
     },
   },
@@ -730,7 +730,7 @@ export const calculators: CalculatorDefinition[] = [
     id: "gas-linepack",
     title: "Gas linepack inventory",
     category: "Gas",
-    description: "Estimate standard gas inventory at two pressures using the workbook's linear compressibility approximation.",
+    description: "Estimate standard gas inventory at two pressures using a linear compressibility approximation.",
     access: "pro",
     fields: [
       field("od", "Pipe outside diameter", "in", 36, 0.001),
@@ -763,7 +763,7 @@ export const calculators: CalculatorDefinition[] = [
           `Starting linepack = ${fmt(startingInventory, 2)} MCF; ending linepack = ${fmt(endingInventory, 2)} MCF`,
           `Inventory change = ${fmt(endingInventory, 2)} − ${fmt(startingInventory, 2)} = ${fmt(change, 2)} MCF`,
         ],
-        note: "Uses the source workbook's pressure-dependent linear Z approximation and 14.65 psia reference pressure; temperature and gas composition are not modeled. Inventory estimate only, not a custody-transfer or operating value.",
+        note: "Uses a pressure-dependent linear Z approximation and 14.65 psia reference pressure; temperature and gas composition are not modeled. Inventory estimate only, not a custody-transfer or operating value.",
       };
     },
   },
@@ -771,7 +771,7 @@ export const calculators: CalculatorDefinition[] = [
     id: "gas-line-sizing",
     title: "Gas line flow capacity",
     category: "Gas",
-    description: "Estimate gas throughput from pipe ID, pressure endpoints, and route length using the workbook's simplified line-sizing relation.",
+    description: "Estimate gas throughput from pipe ID, pressure endpoints, and route length using a simplified line-sizing relation.",
     access: "pro",
     fields: [
       field("od", "Pipe outside diameter", "in", 4, 0.001),
@@ -799,7 +799,7 @@ export const calculators: CalculatorDefinition[] = [
           `Absolute pressures = ${fmt(startAbsolute, 2)} psia and ${fmt(endAbsolute, 2)} psia`,
           `Capacity = 500 × ${fmt(insideDiameter, 3)}³ × √(${fmt(startAbsolute, 2)}² − ${fmt(endAbsolute, 2)}²) ÷ √${fmt(length, 2)} ÷ 1,000 = ${fmt(capacity, 2)} MCFD`,
         ],
-        note: "This reproduces the workbook's simplified sizing equation, labeled ±10%, and omits gas composition, temperature, fittings, elevation, and a complete equation-of-state model. Screening estimate only; not a design or operating approval.",
+        note: "This simplified sizing relation is labeled ±10% and omits gas composition, temperature, fittings, elevation, and a complete equation-of-state model. Screening estimate only; not a design or operating approval.",
       };
     },
   },
@@ -807,7 +807,7 @@ export const calculators: CalculatorDefinition[] = [
     id: "pipeline-pressure-screens",
     title: "Pipeline pressure screens",
     category: "Design",
-    description: "Compare the workbook's class-factor pressure estimate with its wall-thickness hot-tap screening factor.",
+    description: "Compare a class-factor pressure estimate with a wall-thickness hot-tap screening factor.",
     access: "pro",
     fields: [
       field("smys", "Specified minimum yield strength", "psi", 52000, 100),
@@ -837,7 +837,7 @@ export const calculators: CalculatorDefinition[] = [
           `Hot-tap wall factor = ${fmt(hotTapFactor, 2)} for ${fmt(wall, 3)} in wall`,
           `Hot-tap estimate = 2 × ${fmt(smys, 0)} × ${fmt(wall, 3)} × ${fmt(hotTapFactor, 2)} ÷ ${fmt(od, 3)} = ${fmt(hotTapPressure, 1)} psi`,
         ],
-        note: "Legacy workbook screening equations only. The first factor must be selected for the applicable class and governing code; the hot-tap factor bands are not a procedure qualification. Neither output is MAOP, a permissible hot-tap pressure, code compliance, or engineering approval. Have a qualified pipeline engineer verify the applicable requirements and procedure.",
+        note: "Screening equations only. The first factor must be selected for the applicable class and governing code; the hot-tap factor bands are not a procedure qualification. Neither output is MAOP, a permissible hot-tap pressure, code compliance, or engineering approval. Have a qualified pipeline engineer verify the applicable requirements and procedure.",
       };
     },
   },
@@ -845,7 +845,7 @@ export const calculators: CalculatorDefinition[] = [
     id: "welding-rod-quantity",
     title: "Welding rod estimate",
     category: "Field",
-    description: "Estimate welding rod quantity using the supplied workbook's empirical per-weld rule.",
+    description: "Estimate welding rod quantity using an empirical per-weld rule.",
     access: "pro",
     fields: [
       field("pipeSize", "Nominal pipe size", "in", 12, 0.1),
@@ -864,7 +864,7 @@ export const calculators: CalculatorDefinition[] = [
           `Rod per weld = (${fmt(pipeSize, 2)} ÷ 2) × 0.25 = ${fmt(poundsPerWeld, 3)} lb/weld`,
           `Total rod = ${fmt(poundsPerWeld, 3)} × ${fmt(weldCount, 0)} = ${fmt(totalPounds, 2)} lb`,
         ],
-        note: "Empirical material estimate from the workbook only. Actual consumable requirements depend on joint preparation, wall thickness, weld process, pass sequence, procedure, and waste.",
+        note: "Empirical material estimate only. Actual consumable requirements depend on joint preparation, wall thickness, weld process, pass sequence, procedure, and waste.",
       };
     },
   },
@@ -872,7 +872,7 @@ export const calculators: CalculatorDefinition[] = [
     id: "odorant-conversion",
     title: "Odorant conversions",
     category: "Gas",
-    description: "Convert between the odorant concentration units and liquid mass/volume used in the workbook.",
+    description: "Convert between odorant concentration units and liquid mass/volume.",
     access: "pro",
     fields: [
       field("ppm", "Odorant concentration", "ppm", 10, 0.1),
@@ -904,7 +904,7 @@ export const calculators: CalculatorDefinition[] = [
           `${fmt(percent, 4)}% × 10,000 = ${fmt(percentAsPpm, 3)} ppm; ${fmt(ppm, 3)} ppm × 0.0001 = ${fmt(ppmAsPercent, 5)}%`,
           `${fmt(gallons, 3)} gal × 6.73 = ${fmt(poundsFromGallons, 3)} lb; ${fmt(pounds, 3)} lb ÷ 6.73 = ${fmt(gallonsFromPounds, 3)} gal`,
         ],
-        note: "Uses the worksheet's fixed conversion factor 4.1 and odorant density 6.73 lb/gal. Verify the odorant product, gas-volume basis, and units before dosing.",
+        note: "Uses a fixed conversion factor of 4.1 and odorant density of 6.73 lb/gal. Verify the odorant product, gas-volume basis, and units before dosing.",
       };
     },
   },
@@ -1009,7 +1009,7 @@ export const calculators: CalculatorDefinition[] = [
           `Area = ${fmt(averageWidth, 5)} × ${fmt(averageThickness, 5)} = ${fmt(area, 6)} in²`,
           `Strength = ${fmt(gagePressure, 1)} × ${fmt(multiplier, 2)} ÷ ${fmt(area, 6)} = ${fmt(strength, 1)} psi`,
         ],
-        note: "Reproduces the worksheet's calculation only. Confirm machine calibration, test setup, specimen preparation, and the required test standard; this estimate is not a certified material property.",
+        note: "Confirm machine calibration, test setup, specimen preparation, and the required test standard; this estimate is not a certified material property.",
       };
     },
   },
@@ -1017,7 +1017,7 @@ export const calculators: CalculatorDefinition[] = [
     id: "methanol-drying",
     title: "Pipeline methanol estimate",
     category: "Operations",
-    description: "Estimate methanol volume for pipeline drying using the workbook's diameter-mile rule.",
+    description: "Estimate methanol volume for pipeline drying using a diameter-mile rule.",
     access: "pro",
     fields: [
       field("diameter", "Pipe diameter", "in", 42, 0.1),
@@ -1036,7 +1036,7 @@ export const calculators: CalculatorDefinition[] = [
           `Methanol = 0.1 × ${fmt(diameter, 2)} × ${fmt(length, 2)} = ${fmt(barrels, 2)} bbl`,
           `Gallons = ${fmt(barrels, 2)} × 42 = ${fmt(gallons, 2)} gal`,
         ],
-        note: "Empirical workbook estimate only. It does not account for moisture load, pipe volume, temperature, chemical compatibility, recovery, disposal, or the project drying procedure.",
+        note: "Empirical estimate only. It does not account for moisture load, pipe volume, temperature, chemical compatibility, recovery, disposal, or the project drying procedure.",
       };
     },
   },
@@ -1044,7 +1044,7 @@ export const calculators: CalculatorDefinition[] = [
     id: "h2s-conversion",
     title: "H₂S concentration conversion",
     category: "Gas",
-    description: "Convert hydrogen sulfide concentration between parts per million and grains using the workbook factor.",
+    description: "Convert hydrogen sulfide concentration between parts per million and grains.",
     access: "pro",
     fields: [
       field("ppm", "Hydrogen sulfide concentration", "ppm", 38000, 1),
@@ -1063,7 +1063,7 @@ export const calculators: CalculatorDefinition[] = [
           `${fmt(ppm, 2)} ppm ÷ 15.9 = ${fmt(grainsFromPpm, 4)} grains`,
           `${fmt(grains, 4)} grains × 15.9 = ${fmt(ppmFromGrains, 4)} ppm`,
         ],
-        note: "Use only with the same basis and conventions as the source worksheet; verify whether the reported concentration is by volume, mass, or another standard basis.",
+        note: "Use only with a consistent basis and conventions; verify whether the reported concentration is by volume, mass, or another standard basis.",
       };
     },
   },
@@ -1099,7 +1099,7 @@ export const calculators: CalculatorDefinition[] = [
     id: "nozzle-discharge",
     title: "Nozzle discharge estimate",
     category: "Flow",
-    description: "Estimate theoretical discharge from nozzle diameter and pressure using the workbook's coefficient.",
+    description: "Estimate theoretical discharge from nozzle diameter and pressure using a fixed coefficient.",
     access: "pro",
     fields: [
       field("diameter", "Nozzle orifice diameter", "in", 2, 0.01),
@@ -1122,7 +1122,7 @@ export const calculators: CalculatorDefinition[] = [
           `Per-nozzle flow = 19.636 × (0.982 × ${fmt(diameter, 3)}²) × √${fmt(headFeet, 3)} = ${fmt(perNozzle, 2)} GPM`,
           `Total flow = ${fmt(perNozzle, 2)} × ${fmt(nozzleCount, 0)} = ${fmt(total, 2)} GPM`,
         ],
-        note: "Uses the legacy workbook's theoretical coefficient and does not model discharge coefficient changes, fluid properties, piping losses, nozzle limits, or pump curves. Do not use alone to select or operate pressurized equipment.",
+        note: "Uses a theoretical coefficient and does not model discharge coefficient changes, fluid properties, piping losses, nozzle limits, or pump curves. Do not use alone to select or operate pressurized equipment.",
       };
     },
   },
@@ -1154,7 +1154,7 @@ export const calculators: CalculatorDefinition[] = [
           `Gallons per revolution = ${fmt(cubicInchesPerRevolution, 4)} × 0.00432900433 = ${fmt(gallonsPerRevolution, 6)} gal/rev`,
           `Estimated flow = ${fmt(gallonsPerRevolution, 6)} × ${fmt(rpm, 1)} = ${fmt(gallonsPerMinute, 3)} GPM`,
         ],
-        note: "Reproduces the workbook's displacement model and assumes one pumping stroke per engine revolution. Does not account for drive ratio, volumetric efficiency, leakage, valve behavior, or pressure.",
+        note: "Uses a displacement model and assumes one pumping stroke per engine revolution. Does not account for drive ratio, volumetric efficiency, leakage, valve behavior, or pressure.",
       };
     },
   },
@@ -1162,7 +1162,7 @@ export const calculators: CalculatorDefinition[] = [
     id: "chemical-injection",
     title: "Pipeline chemical injection",
     category: "Operations",
-    description: "Estimate pipeline liquid volume, chemical dose, and injection rate from the workbook's ppm method.",
+    description: "Estimate pipeline liquid volume, chemical dose, and injection rate using a ppm method.",
     access: "pro",
     fields: [
       field("od", "Pipe outside diameter", "in", 12.75, 0.001),
@@ -1197,7 +1197,7 @@ export const calculators: CalculatorDefinition[] = [
           `Chemical dose = ${fmt(pipelineGallons, 2)} × ${fmt(ppm, 2)} ÷ 1,000,000 = ${fmt(chemicalGallons, 4)} gal (about ${fmt(chemicalPounds, 2)} lb at 8 lb/gal)`,
           `Fill time = ${fmt(pipelineGallons, 2)} ÷ ${fmt(waterRate, 2)} = ${fmt(fillTimeMinutes, 2)} min; injection = ${fmt(chemicalRate, 5)} GPM or ${fmt(strokesPerMinute, 2)} strokes/min`,
         ],
-        note: "The source worksheet assumes chemical density of 8 lb/gal and constant water flow. Replace that assumption for the product in use. Verify dose, compatibility, discharge controls, and procedure with qualified personnel.",
+        note: "Assumes chemical density of 8 lb/gal and constant water flow. Replace that assumption for the product in use. Verify dose, compatibility, discharge controls, and procedure with qualified personnel.",
       };
     },
   },
@@ -1205,7 +1205,7 @@ export const calculators: CalculatorDefinition[] = [
     id: "gel-slug-sizing",
     title: "Gel slug estimate",
     category: "Operations",
-    description: "Estimate gel volume and slug length using the workbook's gallons-per-inch-mile rule.",
+    description: "Estimate gel volume and slug length using a gallons-per-inch-mile rule.",
     access: "pro",
     fields: [
       field("od", "Pipe outside diameter", "in", 12.75, 0.001),
@@ -1229,7 +1229,7 @@ export const calculators: CalculatorDefinition[] = [
           `Gel volume = 10 × ${fmt(insideDiameter, 3)} × ${fmt(length, 2)} = ${fmt(gallons, 2)} gal (${fmt(gallons / 42, 2)} bbl)`,
           `Gallons per foot = ${fmt(insideDiameter, 3)}² × 0.0408 = ${fmt(gallonsPerFoot, 4)} gal/ft; slug length = ${fmt(slugLength, 2)} ft`,
         ],
-        note: "Empirical workbook estimate only. Confirm the gel formulation, required slug size, line condition, and job procedure; this rule is not a displacement or cleaning design model.",
+        note: "Empirical estimate only. Confirm the gel formulation, required slug size, line condition, and job procedure; this rule is not a displacement or cleaning design model.",
       };
     },
   },
@@ -1257,7 +1257,7 @@ export const calculators: CalculatorDefinition[] = [
           `Inside diameter = ${fmt(od, 3)} − 2 × ${fmt(wall, 3)} = ${fmt(insideDiameter, 3)} in`,
           `Plate diameter = ${fmt(insideDiameter, 3)} × ${fmt(percent, 2)}% = ${fmt(plateDiameter, 3)} in`,
         ],
-        note: "Uses the worksheet's default 94% factor and user-entered OD rather than its limited nominal-size lookup table. Verify the governing specification, pig/plate requirements, welds, bends, and actual pipe dimensions before fabrication.",
+        note: "Uses a default 94% factor and user-entered OD rather than a limited nominal-size lookup table. Verify the governing specification, pig/plate requirements, welds, bends, and actual pipe dimensions before fabrication.",
       };
     },
   },
@@ -1371,7 +1371,7 @@ export const calculators: CalculatorDefinition[] = [
           `Corrected demand = ((${fmt(meterPressure, 2)} + ${fmt(standardPressure, 2)}) ÷ ${fmt(standardPressure, 2)}) × 60 × ${fmt(meterFlow, 2)} = ${fmt(correctedDemand, 2)} ft³/h`,
           `Runtime = ${fmt(usableGas, 2)} ÷ ${fmt(correctedDemand, 2)} = ${fmt(runtime, 3)} h`,
         ],
-        note: "Reproduces the workbook's pressure-ratio estimate for an ideal gas and assumes constant meter demand. Verify the tank's rated water capacity, minimum usable pressure, gas standard conditions, and regulator/meter behavior.",
+        note: "Uses a pressure-ratio estimate for an ideal gas and assumes constant meter demand. Verify the tank's rated water capacity, minimum usable pressure, gas standard conditions, and regulator/meter behavior.",
       };
     },
   },

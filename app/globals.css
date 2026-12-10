@@ -455,6 +455,11 @@ html[data-theme="dark"] .calc-list { scrollbar-color: #52645a transparent; }
 .pro-workspace .mobile-menu { display: none; }
 .pro-workspace .workspace { min-height: calc(100vh - 74px); }
 @media (max-width: 600px) {
+  .mobile-menu { display: flex; align-items: center; gap: 6px; padding: 5px 8px; border: 1px solid var(--line); border-radius: 6px; font-size: 11px; font-weight: 600; }
+  .pro-workspace .mobile-menu { display: flex; }
   .pro-workspace .topbar-actions .button-outline { display: inline-flex; }
   .pro-workspace .workspace { min-height: calc(100vh - 65px); }
+}
+@media (max-width: 380px) {
+  .brand-light { display: none; }
 }
