@@ -13,38 +13,38 @@ ONG Formulas is a responsive pipeline-calculator website for **ongformulas.com**
 | Free | Liquid flow velocity | Standard continuity relation, `v = Q/A` |
 | Free | Thermal expansion | Linear thermal expansion relation |
 | Free | Pressure conversions | Gauge/absolute pressure and US/SI conversions |
-| Pro | Gas velocity | `Handy Formulas (5) 1.xlsm` — “Gas Velocity” |
+| Free | Gas velocity | `Handy Formulas (5) 1.xlsm` — “Gas Velocity” |
 | Pro | Pig speed & run time | `Handy Formulas (5) 1.xlsm` — “Pig Speed” |
 | Pro | Water pig tracker | `Calculations Cheat sheet 2.xlsx` — “Pig Tracking Water” |
 | Pro | Pig trap dimensions | `Pig Trap Calculator.xlsm` — “DPL-YYY” |
-| Pro | Annular volume | Concentric-cylinder geometry for fill/displacement estimates |
+| Free | Annular volume | Concentric-cylinder geometry for fill/displacement estimates |
 | Pro | Liquid line pressure loss | Darcy-Weisbach major-loss equation with Colebrook-White friction factor |
-| Pro | Pipe steel weight | Pipe-wall cross-sectional area and user-specified material density |
-| Pro | Pipe coating area | External cylinder area and coating-shell volume |
-| Pro | Trench & backfill volume | Rectangular excavation and pipe displacement |
+| Free | Pipe steel weight | Pipe-wall cross-sectional area and user-specified material density |
+| Free | Pipe coating area | External cylinder area and coating-shell volume |
+| Free | Trench & backfill volume | Rectangular excavation and pipe displacement |
 | Pro | Thin-wall hoop stress screen | Barlow-style thin-wall stress estimate; screening only |
 | Pro | Gas flow volume & time | `Handy Formulas (5) 1.xlsm` — “Gas Rate and Time” |
 | Pro | Gas linepack inventory | `Handy Formulas (5) 1.xlsm` — “Gas Vol” |
 | Pro | Gas line flow capacity | `Handy Formulas (5) 1.xlsm` — “Line Sizing” |
 | Pro | Pipeline pressure screens | `Handy Formulas (5) 1.xlsm` — “PL Design” and “Hot Taps or Welding” |
-| Pro | Welding rod estimate | `Handy Formulas (5) 1.xlsm` — “Welding Rod” |
+| Free | Welding rod estimate | `Handy Formulas (5) 1.xlsm` — “Welding Rod” |
 | Pro | Odorant conversions | `Handy Formulas (5) 1.xlsm` — “Odorant” |
 | Pro | Pipe tape coating | `Handy Formulas (5) 1.xlsm` — “Tape Coat” |
 | Pro | Gas blending | `Handy Formulas (5) 1.xlsm` — “Blending” |
 | Pro | Weld coupon tensile strength | `Handy Formulas (5) 1.xlsm` — “Tensile” |
 | Pro | Pipeline methanol estimate | `Handy Formulas (5) 1.xlsm` — “Drying” |
-| Pro | H₂S concentration conversion | `Handy Formulas (5) 1.xlsm` — “H2S” |
-| Pro | Gas volume & energy conversion | `Handy Formulas (5) 1.xlsm` — “MCF to MMBTU” |
+| Free | H₂S concentration conversion | `Handy Formulas (5) 1.xlsm` — “H2S” |
+| Free | Gas volume & energy conversion | `Handy Formulas (5) 1.xlsm` — “MCF to MMBTU” |
 | Pro | Nozzle discharge estimate | `Calculations Cheat sheet 2.xlsx` — “Nozzles” |
 | Pro | Piston pump volume | `Calculations Cheat sheet 2.xlsx` — “Piston Pump Volumes” |
 | Pro | Pipeline chemical injection | `Calculations Cheat sheet 2.xlsx` — “Chemical Injection” |
 | Pro | Gel slug estimate | `Calculations Cheat sheet 2.xlsx` — “Gel Slugs” |
-| Pro | Gauging plate sizing | `Calculations Cheat sheet 2.xlsx` — “Gauging Plate Sizing” |
+| Free | Gauging plate sizing | `Calculations Cheat sheet 2.xlsx` — “Gauging Plate Sizing” |
 | Pro | Pipe buoyancy estimate | `Calculations Cheat sheet 2.xlsx` — “Pipe Buoyancy”; transparent cross-sectional geometry |
-| Pro | Horizontal tank volume | `Handy Formulas (5) 1.xlsm` — “Tanks”; exact circular-segment geometry |
+| Free | Horizontal tank volume | `Handy Formulas (5) 1.xlsm` — “Tanks”; exact circular-segment geometry |
 | Pro | Tank gas storage & runtime | `Handy Formulas (5) 1.xlsm` — “Tank Truck” |
 | Free | Gas compressibility (Z-factor) | Sutton pseudo-critical properties and Hall–Yarborough correlation |
-| Free | Casing & carrier clearance | Radial clearance after spacer and tolerance allowances |
+| Pro | Casing & carrier clearance | Radial clearance after spacer and tolerance allowances |
 | Pro | Compressor horsepower | Isentropic and polytropic ideal-gas power and brake horsepower estimates |
 | Pro | Compression ratio & staging | Selected per-stage ratio limit and discharge-temperature screen |
 | Pro | Compressor discharge temperature | Isentropic and polytropic temperature estimates |
@@ -65,6 +65,8 @@ ONG Formulas is a responsive pipeline-calculator website for **ongformulas.com**
 
 Each calculator shows its equation, definitions, and the current worked substitution. **Export PDF** downloads a report containing the selected calculator, entered values, equations, worked steps, and results.
 
+The initial tier includes **18 free calculators**, including Gas Compressibility (Z-Factor) as the showcase tool. Free users can export PDFs; those reports include a subtle “Generated with ONG Formulas Free” footer. Pro subscribers receive unbranded exports. Use the sidebar’s **Free tools only** filter to browse the free catalog.
+
 The **US / Metric-SI** display toggle converts supported input, result, and PDF units while retaining US customary base values for equations and worked steps. The mobile app uses the same calculator definitions and unit toggle.
 
 The engineering relations complement the workbook-based tools. The Darcy-Weisbach model estimates straight-pipe friction loss for steady, incompressible liquid flow; it excludes fittings, elevation, and transients. The hoop-stress and pipeline-pressure screens are not MAOP calculations or code designs. The new B31.4/B31.8 pressure and B31G screens use simplified equations and user-entered factors; they are not code-compliance determinations or authorization to operate. Compressor power, Z-factor, hydrate, blowdown, orifice-meter, separator, HDD pullback, CP, span, and hydrotest outputs are preliminary estimates that omit detailed real-gas, equipment, site, soil, load, or code-specific inputs. The orifice tool is not an AGA 3 custody-transfer calculation; the hydrate tool does not generate an equilibrium curve; the blowdown tool is not a dispersion or safety analysis. Gas linepack uses the workbook's linear compressibility approximation, while gas line sizing uses its simplified relation. The legacy tank-volume worksheet returned an error, so the app uses exact circular-segment geometry; the buoyancy tool uses explicit pipe/coating/fluid cross-sectional areas rather than the worksheet's shorthand. Verify assumptions, material data, units, and applicable standards with a qualified engineer before using results for design, construction, or operations.
@@ -73,7 +75,7 @@ The four supplied workbooks contain additional lookup tables, broken/external re
 
 Formula references: [Darcy-Weisbach major loss](https://www.engineeringtoolbox.com/darcy-weisbach-equation-d_646.html) and [linear thermal expansion](https://www.engineeringtoolbox.com/linear-thermal-expansion-d_1379.html). The implementation and engineering references are estimates, not a substitute for governing codes or project specifications.
 
-The initial product configuration is in `lib/product.ts`: the tools listed above are the free/Pro split, with **$8/month** recurring or **$35** one-time for lifetime access. The Stripe Price IDs configured in Supabase are authoritative for checkout.
+The initial product configuration is in `lib/product.ts`: the 18 free tools and remaining Pro tools are listed above, with **$8/month** recurring or **$35** one-time for lifetime access. The Stripe Price IDs configured in Supabase are authoritative for checkout.
 
 ## Local setup
 

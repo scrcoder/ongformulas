@@ -223,7 +223,7 @@ const baseCalculators: CalculatorDefinition[] = [
     title: "Gas velocity",
     category: "Gas flow",
     description: "Estimate gas velocity in a pipe with pressure and temperature corrections.",
-    access: "pro",
+    access: "free",
     fields: [
       field("flow", "Gas flow rate", "MCFD", 85000, 100),
       field("od", "Nominal pipe diameter", "in", 42, 0.125),
@@ -412,7 +412,7 @@ const baseCalculators: CalculatorDefinition[] = [
     title: "Annular volume",
     category: "Volume",
     description: "Calculate the space between concentric pipes or cylinders for displacement and fill estimates.",
-    access: "pro",
+    access: "free",
     fields: [
       field("outerDiameter", "Outer diameter", "in", 12, 0.1),
       field("innerDiameter", "Inner diameter", "in", 6, 0.1),
@@ -521,7 +521,7 @@ const baseCalculators: CalculatorDefinition[] = [
     title: "Pipe steel weight",
     category: "Materials",
     description: "Estimate bare steel pipe weight from outside diameter, wall thickness, length, and material density.",
-    access: "pro",
+    access: "free",
     fields: [
       field("od", "Pipe outside diameter", "in", 8.625, 0.001),
       field("wall", "Pipe wall thickness", "in", 0.322, 0.001),
@@ -557,7 +557,7 @@ const baseCalculators: CalculatorDefinition[] = [
     title: "Pipe coating area",
     category: "Materials",
     description: "Estimate external pipe surface area and coating volume for a straight pipe run.",
-    access: "pro",
+    access: "free",
     fields: [
       field("od", "Pipe outside diameter", "in", 8.625, 0.001),
       field("length", "Pipe length", "ft", 1000, 1),
@@ -620,7 +620,7 @@ const baseCalculators: CalculatorDefinition[] = [
     title: "Trench & backfill volume",
     category: "Civil",
     description: "Estimate rectangular trench excavation and approximate backfill around one pipe.",
-    access: "pro",
+    access: "free",
     fields: [
       field("length", "Trench length", "ft", 1000, 1),
       field("width", "Trench width", "ft", 2, 0.1),
@@ -867,7 +867,7 @@ const baseCalculators: CalculatorDefinition[] = [
     title: "Welding rod estimate",
     category: "Field",
     description: "Estimate welding rod quantity using an empirical per-weld rule.",
-    access: "pro",
+    access: "free",
     fields: [
       field("pipeSize", "Nominal pipe size", "in", 12, 0.1),
       field("weldCount", "Number of welds", "welds", 100, 1),
@@ -1066,7 +1066,7 @@ const baseCalculators: CalculatorDefinition[] = [
     title: "H₂S concentration conversion",
     category: "Gas",
     description: "Convert hydrogen sulfide concentration between parts per million and grains.",
-    access: "pro",
+    access: "free",
     fields: [
       field("ppm", "Hydrogen sulfide concentration", "ppm", 38000, 1),
       field("grains", "Hydrogen sulfide concentration", "grains", 2.45, 0.01),
@@ -1093,7 +1093,7 @@ const baseCalculators: CalculatorDefinition[] = [
     title: "Gas volume & energy conversion",
     category: "Gas",
     description: "Convert between MCF and MMBtu using the entered gas heating value.",
-    access: "pro",
+    access: "free",
     fields: [
       field("mcf", "Gas volume", "MCF", 1, 0.1),
       field("heatingValue", "Heating value", "BTU/scf", 900, 1),
@@ -1259,7 +1259,7 @@ const baseCalculators: CalculatorDefinition[] = [
     title: "Gauging plate sizing",
     category: "Field",
     description: "Estimate plate diameter as a selected percentage of the pipe's calculated inside diameter.",
-    access: "pro",
+    access: "free",
     fields: [
       field("od", "Pipe outside diameter", "in", 12.75, 0.001),
       field("wall", "Heaviest pipe wall thickness", "in", 0.562, 0.001),
@@ -1331,7 +1331,7 @@ const baseCalculators: CalculatorDefinition[] = [
     title: "Horizontal tank volume",
     category: "Volume",
     description: "Calculate liquid volume in a horizontal flat-end cylindrical tank from its level height.",
-    access: "pro",
+    access: "free",
     fields: [
       field("diameter", "Tank inside diameter", "in", 45, 0.1),
       field("length", "Tank inside length", "in", 146, 0.1),

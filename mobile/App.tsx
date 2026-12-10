@@ -229,6 +229,7 @@ export default function App() {
         td:last-child{text-align:right;font-family:monospace}
         .equation{box-sizing:border-box;max-width:100%;background:#f4f7ef;border-left:3px solid #91bd66;padding:13px;font-family:monospace;white-space:normal;overflow-wrap:anywhere;word-break:break-word}
         li{padding:5px 0;font-family:monospace;font-size:11px}
+        .free-watermark{margin-top:24px;color:#7e8d83;font-size:9px;font-weight:600}
         footer{margin-top:30px;color:#7e8d83;font-size:9px}
       </style></head><body>
         <header><small>ONG FORMULAS / FIELD CALCULATION</small><h1>${htmlEscape(calculator.title)}</h1></header>
@@ -238,6 +239,7 @@ export default function App() {
         <h2>WORKED CALCULATION</h2><ol>${stepsHtml}</ol>
         <h2>RESULTS</h2><table>${outputsHtml}</table>
         ${result.note ? `<h2>NOTES</h2><p>${htmlEscape(result.note)}</p>` : ""}
+        ${!isPro && calculator.access === "free" ? `<p class="free-watermark">Generated with ONG Formulas Free - Upgrade for unbranded reports.</p>` : ""}
         <footer>For planning and reference only. Confirm assumptions, units, and operating conditions independently. This report is not an engineering design or a substitute for applicable codes and qualified review.</footer>
       </body></html>`;
 
@@ -417,7 +419,7 @@ export default function App() {
               <Pressable style={[styles.exportButton, busy && styles.buttonDisabled]} disabled={busy || Boolean(inputError)} onPress={() => void exportPdf()}>
                 {busy ? <ActivityIndicator color={colors.white} /> : <Text style={styles.exportButtonText}>↓   Export calculation PDF</Text>}
               </Pressable>
-              <Text style={styles.pdfHint}>Includes inputs, formulas, worked steps &amp; results</Text>
+              <Text style={styles.pdfHint}>{!isPro && calculator.access === "free" ? "Free report includes an ONG Formulas watermark; Pro exports are unbranded." : "Includes inputs, formulas, worked steps &amp; results"}</Text>
             </>
           )}
         </View>
