@@ -458,7 +458,6 @@ export default function App() {
             ))
           )}
           {result.note && <Text style={styles.formulaNote}>{result.note}</Text>}
-          <View style={styles.sourceRow}><Text style={styles.sourceLabel}>FORMULA SOURCE</Text><Text style={styles.sourceValue}>{sourceFor(calculator.id)}</Text></View>
         </View>
 
         {account && !isPro && subscriptionStatus !== "free" ? (
@@ -629,9 +628,6 @@ const styles = StyleSheet.create({
   stepText: { flex: 1, color: "#596A61", fontSize: 9, lineHeight: 15, fontFamily: Platform.OS === "ios" ? "Menlo" : "monospace" },
   lockedFormulaNote: { color: "#8C9891", fontSize: 9, lineHeight: 15, paddingVertical: 10 },
   formulaNote: { color: "#7D897F", fontSize: 9, lineHeight: 14, backgroundColor: "#F8FAF5", padding: 9, borderRadius: 4, marginTop: 9 },
-  sourceRow: { borderTopWidth: 1, borderTopColor: "#EDF1EC", marginTop: 12, paddingTop: 10 },
-  sourceLabel: { color: "#9BA69F", fontSize: 8, letterSpacing: 0.7 },
-  sourceValue: { color: "#647D67", fontSize: 9, marginTop: 4 },
   subscriptionNotice: { marginHorizontal: 16, marginTop: 10, padding: 10, backgroundColor: "#FFF6E1", borderRadius: 5 },
   subscriptionNoticeText: { color: "#785F2C", fontSize: 9 },
   proCard: { marginHorizontal: 16, marginTop: 18, backgroundColor: colors.dark, padding: 18, borderRadius: 8 },

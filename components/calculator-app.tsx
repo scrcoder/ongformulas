@@ -79,49 +79,6 @@ function formatInput(value: number, decimals = 3) {
   });
 }
 
-function sourceFor(id: CalculatorId): string {
-  const sources: Record<CalculatorId, string> = {
-    "pipe-capacity": "Calculations Cheat sheet · Gallons per Foot",
-    "hydrostatic-pressure": "Calculations Cheat sheet · Pressure to Depth",
-    "concrete-volume": "Handy Formulas · Concrete",
-    "gas-velocity": "Handy Formulas · Gas Velocity",
-    "pig-speed": "Handy Formulas · Pig Speed",
-    "water-pig-tracker": "Calculations Cheat sheet · Pig Tracking Water",
-    "pig-trap-dimensions": "Pig Trap Calculator · DPL-YYY",
-    "cylindrical-volume": "Calculations Cheat sheet · Cylindrical Volume",
-    "annular-volume": "Standard concentric-cylinder geometry",
-    "liquid-flow-velocity": "Continuity relation · Q = vA",
-    "liquid-pressure-loss": "Darcy-Weisbach · Colebrook-White",
-    "pipe-steel-weight": "Pipe section geometry · specified material density",
-    "pipe-coating-area": "External cylinder and annulus geometry",
-    "thermal-expansion": "Linear thermal expansion · Engineering ToolBox",
-    "trench-backfill-volume": "Rectangular excavation geometry",
-    "pressure-conversion": "Pressure unit conversions",
-    "hoop-stress-screen": "Thin-wall hoop stress screen · not code design",
-    "gas-rate-time": "Handy Formulas · Gas Rate and Time",
-    "gas-linepack": "Handy Formulas · Gas Vol",
-    "gas-line-sizing": "Handy Formulas · Line Sizing",
-    "pipeline-pressure-screens": "Handy Formulas · PL Design and Hot Taps",
-    "welding-rod-quantity": "Handy Formulas · Welding Rod",
-    "odorant-conversion": "Handy Formulas · Odorant",
-    "tape-coating": "Handy Formulas · Tape Coat",
-    "gas-blending": "Handy Formulas · Blending",
-    "weld-coupon-strength": "Handy Formulas · Tensile",
-    "methanol-drying": "Handy Formulas · Drying",
-    "h2s-conversion": "Handy Formulas · H2S",
-    "gas-energy-conversion": "Handy Formulas · MCF to MMBTU",
-    "nozzle-discharge": "Calculations Cheat sheet · Nozzles",
-    "piston-pump-capacity": "Calculations Cheat sheet · Piston Pump Volumes",
-    "chemical-injection": "Calculations Cheat sheet · Chemical Injection",
-    "gel-slug-sizing": "Calculations Cheat sheet · Gel Slugs",
-    "gauging-plate-sizing": "Calculations Cheat sheet · Gauging Plate Sizing",
-    "pipe-buoyancy": "Calculations Cheat sheet · Pipe Buoyancy geometry",
-    "horizontal-tank-volume": "Handy Formulas · Tanks, corrected segment geometry",
-    "tank-gas-storage": "Handy Formulas · Tank Truck",
-  };
-  return sources[id];
-}
-
 function exportCalculationPdf(
   calculator: CalculatorDefinition,
   inputs: CalculatorInputs,
@@ -602,7 +559,6 @@ export default function CalculatorApp() {
               </div>
             )}
             {result.note && <div className="formula-note"><CircleHelp size={15} /><p>{result.note}</p></div>}
-            <div className="source-row"><span>FORMULA SOURCE</span><span>{sourceFor(calculator.id)}</span></div>
           </section>
 
           <div className="disclaimer"><ShieldCheck size={15} /><span>For planning and reference only. Verify results against project specifications, operating conditions, applicable codes, and qualified engineering review.</span></div>
