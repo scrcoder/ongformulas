@@ -378,17 +378,19 @@ export default function CalculatorApp() {
   };
 
   return (
-    <main className="app-shell">
+    <main className={`app-shell ${isPro ? "pro-workspace" : ""}`}>
       <header className="topbar">
         <a className="brand" href="#" aria-label="ONG Formulas home">
           <span className="brand-mark"><span /></span>
           <span>ONG<span className="brand-light">FORMULAS</span></span>
         </a>
-        <nav className={`topnav ${mobileMenuOpen ? "topnav-open" : ""}`}>
-          <a href="#calculators" onClick={() => setMobileMenuOpen(false)}>Calculators</a>
-          <a href="#how-it-works" onClick={() => setMobileMenuOpen(false)}>How it works</a>
-          <a href="#pricing" onClick={() => setMobileMenuOpen(false)}>Pricing</a>
-        </nav>
+        {!isPro && (
+          <nav className={`topnav ${mobileMenuOpen ? "topnav-open" : ""}`}>
+            <a href="#calculators" onClick={() => setMobileMenuOpen(false)}>Calculators</a>
+            <a href="#how-it-works" onClick={() => setMobileMenuOpen(false)}>How it works</a>
+            <a href="#pricing" onClick={() => setMobileMenuOpen(false)}>Pricing</a>
+          </nav>
+        )}
         <div className="topbar-actions">
           <button className="theme-toggle" onClick={toggleTheme} aria-label="Toggle color theme" title="Toggle color theme">
             <Moon className="theme-icon-moon" size={15} aria-hidden="true" />
@@ -409,24 +411,22 @@ export default function CalculatorApp() {
               <LogIn size={15} /> Sign in
             </button>
           )}
-          {isPro && subscriptionPlan === "lifetime" ? (
-            <span className="pro-status"><Check size={14} /> Lifetime Pro</span>
-          ) : isPro ? (
-            <button className="pro-status" onClick={() => void handleBillingPortal()} disabled={busy}><Check size={14} /> Manage Pro</button>
-          ) : hasBillingRecord && subscriptionPlan !== "lifetime" ? (
+          {!isPro && hasBillingRecord && subscriptionPlan !== "lifetime" ? (
             <button className="button button-outline button-small" onClick={() => void handleBillingPortal()} disabled={busy}>Manage billing</button>
-          ) : (
+          ) : !isPro ? (
             <button className="button button-lime button-small" onClick={showPricing}>
               Go Pro <ArrowRight size={15} />
             </button>
-          )}
+          ) : null}
         </div>
-        <button className="mobile-menu" aria-label="Toggle navigation" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
-          {mobileMenuOpen ? <X size={21} /> : <Menu size={21} />}
-        </button>
+        {!isPro && (
+          <button className="mobile-menu" aria-label="Toggle navigation" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
+            {mobileMenuOpen ? <X size={21} /> : <Menu size={21} />}
+          </button>
+        )}
       </header>
 
-      <section className="hero">
+      {!isPro && <section className="hero">
         <div className="hero-copy">
           <div className="eyebrow"><span className="live-dot" /> THE FIELD ENGINEER&apos;S TOOLKIT</div>
           <h1>Good calculations.<br /><span>Clear decisions.</span></h1>
@@ -454,14 +454,7 @@ export default function CalculatorApp() {
           <div className="float-note"><span className="float-note-mark"><FileText size={16} /></span><span><b>Ready to share</b><small>PDF calculation report</small></span><ArrowDownToLine size={16} /></div>
           <div className="visual-caption">BUILT FOR THE LINE. READY FOR THE FIELD.</div>
         </div>
-      </section>
-
-      <div className="signal-strip">
-        <div><span className="signal-number">{calculators.length.toString().padStart(2, "0")}</span><span>FIELD CALCULATORS</span></div>
-        <div><span className="signal-number">01</span><span>FORMULA, ALWAYS VISIBLE</span></div>
-        <div><span className="signal-number">PDF</span><span>EXPORT EVERY RESULT</span></div>
-        <div className="signal-made"><span className="signal-orbit">✳</span> Made for pipeline people</div>
-      </div>
+      </section>}
 
       <section className="workspace" id="calculators">
         <aside className={`sidebar ${mobileMenuOpen ? "sidebar-open" : ""}`}>
@@ -489,13 +482,17 @@ export default function CalculatorApp() {
             })}
             {filteredCalculators.length === 0 && <p className="no-results">No calculators match that search.</p>}
           </div>
-          <div className="sidebar-divider" />
-          <div className="sidebar-pro-card">
-            <div className="sidebar-pro-icon"><Sparkles size={16} /></div>
-            <div className="sidebar-pro-title">Go further with Pro</div>
-            <p>Unlock hydraulics, pigging, and field-ready engineering tools.</p>
-            <button onClick={showPricing} className="sidebar-pro-link">Explore Pro <ArrowRight size={14} /></button>
-          </div>
+          {!isPro && (
+            <>
+              <div className="sidebar-divider" />
+              <div className="sidebar-pro-card">
+                <div className="sidebar-pro-icon"><Sparkles size={16} /></div>
+                <div className="sidebar-pro-title">Go further with Pro</div>
+                <p>Unlock hydraulics, pigging, and field-ready engineering tools.</p>
+                <button onClick={showPricing} className="sidebar-pro-link">Explore Pro <ArrowRight size={14} /></button>
+              </div>
+            </>
+          )}
           <div className="sidebar-foot">ONG FORMULAS <span>v1.0</span></div>
         </aside>
 
@@ -612,7 +609,7 @@ export default function CalculatorApp() {
         </section>
       </section>
 
-      <section className="pricing-section" id="pricing">
+      {!isPro && <section className="pricing-section" id="pricing">
         <div className="pricing-copy"><div className="section-kicker">THE WHOLE TOOLBOX</div><h2>Get the work done.<br /><span>Then get back out there.</span></h2><p>Start with practical field tools. Upgrade for advanced pipeline, hydraulic, and engineering estimates.</p></div>
         <div className="pricing-card">
           <div className="pricing-card-top"><span className="pricing-plan">ONG FORMULAS <b>PRO</b></span><span className="pricing-spark"><Sparkles size={15} /></span></div>
@@ -657,13 +654,13 @@ export default function CalculatorApp() {
           )}
           <div className="pricing-secure"><ShieldCheck size={13} /> Secure checkout by Stripe</div>
         </div>
-      </section>
+      </section>}
 
-      <footer className="footer">
+      {!isPro && <footer className="footer">
         <a className="brand brand-footer" href="#"><span className="brand-mark"><span /></span><span>ONG<span className="brand-light">FORMULAS</span></span></a>
         <span>Pipeline formulas. Made useful.</span>
         <span>© {new Date().getFullYear()} ONG Formulas</span>
-      </footer>
+      </footer>}
 
       {authOpen && (
         <div className="modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setAuthOpen(false); }}>
