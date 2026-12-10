@@ -1,3 +1,5 @@
+import { advancedCalculators } from "./advanced-calculators";
+
 export type CalculatorId =
   | "pipe-capacity"
   | "hydrostatic-pressure"
@@ -35,7 +37,26 @@ export type CalculatorId =
   | "gauging-plate-sizing"
   | "pipe-buoyancy"
   | "horizontal-tank-volume"
-  | "tank-gas-storage";
+  | "tank-gas-storage"
+  | "compressor-horsepower"
+  | "compression-staging"
+  | "compressor-discharge-temperature"
+  | "acfm-cylinder-sizing"
+  | "gas-z-factor"
+  | "gas-maop-screen"
+  | "liquid-mop-screen"
+  | "hydrotest-squeeze"
+  | "corrosion-b31g-screen"
+  | "bend-radius-miter"
+  | "pipe-span-spacing"
+  | "hydrate-inhibitor"
+  | "erosional-velocity"
+  | "pipeline-blowdown"
+  | "orifice-gas-meter"
+  | "separator-sizing"
+  | "hdd-pullback"
+  | "cathodic-protection"
+  | "casing-clearance";
 
 export type CalculatorInputs = Record<string, number>;
 
@@ -100,7 +121,7 @@ function darcyFrictionFactor(reynolds: number, relativeRoughness: number): numbe
   return factor;
 }
 
-export const calculators: CalculatorDefinition[] = [
+const baseCalculators: CalculatorDefinition[] = [
   {
     id: "pipe-capacity",
     title: "Pipeline capacity",
@@ -1377,6 +1398,8 @@ export const calculators: CalculatorDefinition[] = [
   },
 ];
 
+export const calculators: CalculatorDefinition[] = [...baseCalculators, ...advancedCalculators];
+
 export function getCalculator(id: CalculatorId): CalculatorDefinition {
   const calculator = calculators.find((item) => item.id === id);
   if (!calculator) throw new Error(`Unknown calculator: ${id}`);
@@ -1601,6 +1624,136 @@ export function validateCalculatorInputs(
       if (inputs.standardPressure <= 0 || inputs.meterFlow <= 0) {
         return "Reference pressure and meter flow must be greater than zero.";
       }
+      break;
+    case "compressor-horsepower":
+      if (inputs.dischargePressure <= inputs.suctionPressure) {
+        return "Discharge pressure must exceed suction pressure.";
+      }
+      if (inputs.suctionTemperature <= -459.67) return "Suction temperature must be above absolute zero.";
+      if (inputs.gasGravity > 2) return "Gas specific gravity is outside the supported screening range (0.1 to 2.0).";
+      if (inputs.isentropicEfficiency > 100 || inputs.polytropicEfficiency > 100 || inputs.mechanicalEfficiency > 100) {
+        return "Compressor efficiencies cannot exceed 100%.";
+      }
+      break;
+    case "compression-staging":
+      if (inputs.discharge <= inputs.suction) return "Final discharge pressure must exceed suction pressure.";
+      if (inputs.intercoolerLimit <= -459.67 || inputs.suctionTemperature <= -459.67) {
+        return "Suction and interstage temperatures must be above absolute zero.";
+      }
+      break;
+    case "compressor-discharge-temperature":
+      if (inputs.dischargePressure <= inputs.suctionPressure) return "Discharge pressure must exceed suction pressure.";
+      if (inputs.suctionTemperature <= -459.67 || inputs.temperatureLimit <= -459.67) {
+        return "Temperatures must be above absolute zero.";
+      }
+      break;
+    case "acfm-cylinder-sizing":
+      if (inputs.pressure <= 0 || inputs.temperature <= -459.67) {
+        return "Inlet pressure must be positive and temperature must be above absolute zero.";
+      }
+      if (inputs.volumetricEfficiency > 100) return "Volumetric efficiency cannot exceed 100%.";
+      break;
+    case "gas-z-factor":
+      if (inputs.pressure <= 0 || inputs.temperature <= -459.67) {
+        return "Absolute pressure must be positive and temperature must be above absolute zero.";
+      }
+      if (inputs.gasGravity > 2) return "Gas specific gravity is outside the supported screening range (0.1 to 2.0).";
+      break;
+    case "gas-maop-screen":
+    case "liquid-mop-screen":
+      if (inputs.od <= 2 * inputs.wall) return "Pipe wall thickness must be less than half the outside diameter.";
+      if (inputs.designFactor > 1 || inputs.jointFactor > 1 || inputs.temperatureFactor > 1) {
+        return "Design, joint, and temperature factors cannot exceed 1.0.";
+      }
+      break;
+    case "hydrotest-squeeze":
+      if (inputs.od <= 2 * inputs.wall) return "Pipe wall thickness must be less than half the outside diameter.";
+      if (inputs.length <= 0 || inputs.targetPressure <= inputs.startPressure) {
+        return "Test length must be positive and target pressure must exceed starting pressure.";
+      }
+      if (inputs.waterBulkModulus <= 0 || inputs.steelModulus <= 0 || inputs.poisson >= 0.5) {
+        return "Material moduli must be positive and Poisson ratio must be less than 0.5.";
+      }
+      break;
+    case "corrosion-b31g-screen":
+      if (inputs.od <= 2 * inputs.wall) return "Pipe wall thickness must be less than half the outside diameter.";
+      if (inputs.depth >= inputs.wall) return "Corrosion depth must be less than the nominal wall thickness.";
+      if (inputs.length <= 0 || inputs.designFactor > 1) {
+        return "Corrosion length must be positive and design factor cannot exceed 1.0.";
+      }
+      break;
+    case "bend-radius-miter":
+      if (inputs.od <= 0 || inputs.radiusFactor <= 0 || inputs.totalAngle <= 0) {
+        return "Pipe diameter, radius factor, and total deflection must be greater than zero.";
+      }
+      if (!Number.isInteger(inputs.miterCount)) return "Miter joint count must be a whole number.";
+      break;
+    case "pipe-span-spacing":
+      if (inputs.od <= 2 * inputs.wall) return "Pipe wall thickness must be less than half the outside diameter.";
+      if (inputs.steelDensity <= 0 || inputs.allowableStress <= 0 ||
+        inputs.deflectionLimit <= 0 || inputs.elasticModulus <= 0) {
+        return "Steel density, allowable stress, deflection limit, and elastic modulus must be positive.";
+      }
+      break;
+    case "hydrate-inhibitor":
+      if (inputs.gasFlow <= 0 || inputs.coefficient <= 0 || inputs.inhibitorDensity <= 0) {
+        return "Gas flow, Hammerschmidt coefficient, and inhibitor density must be positive.";
+      }
+      if (inputs.hydrateTemperature <= -459.67 || inputs.operatingTemperature <= -459.67) {
+        return "Temperatures must be above absolute zero.";
+      }
+      break;
+    case "erosional-velocity":
+      if (inputs.density <= 0 || inputs.cFactor <= 0) return "Mixture density and C-factor must be positive.";
+      break;
+    case "pipeline-blowdown":
+      if (inputs.id <= 0 || inputs.length <= 0 || inputs.orifice <= 0) {
+        return "Pipeline diameter, length, and vent diameter must be positive.";
+      }
+      if (inputs.startPressure <= inputs.endPressure) {
+        return "Starting pressure must exceed ending pressure.";
+      }
+      if (inputs.dischargeCoefficient > 1 || inputs.temperature <= -459.67) {
+        return "Discharge coefficient cannot exceed 1.0 and gas temperature must be above absolute zero.";
+      }
+      break;
+    case "orifice-gas-meter":
+      if (inputs.orifice >= inputs.pipeId) return "Orifice bore must be smaller than the meter tube inside diameter.";
+      if (inputs.staticPressure <= 0 || inputs.temperature <= -459.67) {
+        return "Static pressure must be positive and gas temperature must be above absolute zero.";
+      }
+      if (inputs.expansibility > 1 || inputs.dischargeCoefficient > 1) {
+        return "Discharge and expansion factors cannot exceed 1.0.";
+      }
+      break;
+    case "separator-sizing":
+      if (inputs.pressure <= 0 || inputs.temperature <= -459.67) {
+        return "Operating pressure must be positive and temperature must be above absolute zero.";
+      }
+      if (inputs.liquidDensity <= 0 || inputs.kFactor <= 0 || inputs.maxLd <= 0) {
+        return "Liquid density, Souders–Brown K factor, and maximum L/D must be positive.";
+      }
+      if (inputs.gasGravity > 2) return "Gas specific gravity is outside the supported screening range (0.1 to 2.0).";
+      if (inputs.liquidDensity <= inputs.pressure * 144 *
+        (inputs.gasGravity * 28.967) /
+        (inputs.z * 1545.349 * (inputs.temperature + 459.67))) {
+        return "Liquid density must exceed calculated gas density for the Souders–Brown screen.";
+      }
+      break;
+    case "hdd-pullback":
+      if (inputs.boreDiameter <= inputs.pipeDiameter) return "Borehole diameter must exceed carrier pipe diameter.";
+      if (inputs.length <= 0) return "Bore length must be greater than zero.";
+      break;
+    case "cathodic-protection":
+      if (inputs.length <= 0 || inputs.life <= 0 || inputs.capacity <= 0 || inputs.anodeWeight <= 0) {
+        return "Protected length, design life, anode capacity, and anode weight must be positive.";
+      }
+      if (inputs.breakdown > 100 || inputs.utilization > 1) {
+        return "Coating breakdown cannot exceed 100% and utilization factor cannot exceed 1.0.";
+      }
+      break;
+    case "casing-clearance":
+      if (inputs.casingId <= inputs.carrierOd) return "Casing inside diameter must exceed carrier pipe outside diameter.";
       break;
   }
   return null;

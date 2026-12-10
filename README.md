@@ -43,10 +43,31 @@ ONG Formulas is a responsive pipeline-calculator website for **ongformulas.com**
 | Pro | Pipe buoyancy estimate | `Calculations Cheat sheet 2.xlsx` — “Pipe Buoyancy”; transparent cross-sectional geometry |
 | Pro | Horizontal tank volume | `Handy Formulas (5) 1.xlsm` — “Tanks”; exact circular-segment geometry |
 | Pro | Tank gas storage & runtime | `Handy Formulas (5) 1.xlsm` — “Tank Truck” |
+| Free | Gas compressibility (Z-factor) | Sutton pseudo-critical properties and Hall–Yarborough correlation |
+| Free | Casing & carrier clearance | Radial clearance after spacer and tolerance allowances |
+| Pro | Compressor horsepower | Isentropic and polytropic ideal-gas power and brake horsepower estimates |
+| Pro | Compression ratio & staging | Selected per-stage ratio limit and discharge-temperature screen |
+| Pro | Compressor discharge temperature | Isentropic and polytropic temperature estimates |
+| Pro | ACFM & volumetric efficiency | Standard-to-inlet flow conversion and swept displacement estimate |
+| Pro | Gas MAOP pressure screen | Barlow equation with user-selected B31.8-style factors |
+| Pro | Liquid MOP pressure screen | Barlow equation with user-selected B31.4-style factors |
+| Pro | Hydrotest squeeze & temperature | Approximate water makeup volume and thermal pressure swing |
+| Pro | Corrosion remaining strength | Simplified original and modified B31G pressure-retention screens |
+| Pro | Field bend radius & miter angles | User-selected OD-multiple radius and per-joint deflection |
+| Pro | Above-ground pipe span | Simple-support stress and deflection limits under uniform load |
+| Pro | Hydrate inhibitor dose | Hammerschmidt temperature-depression and dose estimate from supplied equilibrium temperature |
+| Pro | Erosional velocity | API RP 14E C-factor screening comparison |
+| Pro | Pipeline blowdown time & vent volume | Idealized pressure-step integration through a selected effective vent |
+| Pro | Orifice gas flow screen | Differential-pressure estimate with user-supplied discharge and expansion factors |
+| Pro | Two-phase separator sizing | Souders–Brown gas capacity and liquid hold-up estimate |
+| Pro | HDD pullback & mud volume | Annular fluid volume and selected-friction-factor load estimate |
+| Pro | CP anode current & life | Coating-breakdown current demand and assumed anode capacity |
 
 Each calculator shows its equation, definitions, and the current worked substitution. **Export PDF** downloads a report containing the selected calculator, entered values, equations, worked steps, and results.
 
-The engineering relations complement the workbook-based tools. The Darcy-Weisbach model estimates straight-pipe friction loss for steady, incompressible liquid flow; it excludes fittings, elevation, and transients. The hoop-stress and pipeline-pressure screens are not MAOP calculations or code designs. Gas linepack uses the workbook's linear compressibility approximation, while gas line sizing uses its simplified relation. The legacy tank-volume worksheet returned an error, so the app uses exact circular-segment geometry; the buoyancy tool uses explicit pipe/coating/fluid cross-sectional areas rather than the worksheet's shorthand. Verify assumptions, material data, units, and applicable standards with a qualified engineer before using results for design, construction, or operations.
+The **US / Metric-SI** display toggle converts supported input, result, and PDF units while retaining US customary base values for equations and worked steps. The mobile app uses the same calculator definitions and unit toggle.
+
+The engineering relations complement the workbook-based tools. The Darcy-Weisbach model estimates straight-pipe friction loss for steady, incompressible liquid flow; it excludes fittings, elevation, and transients. The hoop-stress and pipeline-pressure screens are not MAOP calculations or code designs. The new B31.4/B31.8 pressure and B31G screens use simplified equations and user-entered factors; they are not code-compliance determinations or authorization to operate. Compressor power, Z-factor, hydrate, blowdown, orifice-meter, separator, HDD pullback, CP, span, and hydrotest outputs are preliminary estimates that omit detailed real-gas, equipment, site, soil, load, or code-specific inputs. The orifice tool is not an AGA 3 custody-transfer calculation; the hydrate tool does not generate an equilibrium curve; the blowdown tool is not a dispersion or safety analysis. Gas linepack uses the workbook's linear compressibility approximation, while gas line sizing uses its simplified relation. The legacy tank-volume worksheet returned an error, so the app uses exact circular-segment geometry; the buoyancy tool uses explicit pipe/coating/fluid cross-sectional areas rather than the worksheet's shorthand. Verify assumptions, material data, units, and applicable standards with a qualified engineer before using results for design, construction, or operations.
 
 The four supplied workbooks contain additional lookup tables, broken/external references, and multi-segment hydrostatic-test workflows; those have not been presented as independent verified calculators. The pipeline-volume workbook's alcohol-capacity column does not follow a consistent multiplier of gallons per mile, so no generic alcohol estimate is inferred from it.
 
